@@ -11,6 +11,7 @@ setup:
 	PRE_COMMIT_HOME=.cache/pre-commit .venv/bin/pre-commit install
 
 verify:
+	@if command -v chflags >/dev/null 2>&1; then chflags -R nohidden .venv; fi
 	$(PYTHON) -m pytest -q
 
 world:

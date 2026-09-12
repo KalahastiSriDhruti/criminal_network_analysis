@@ -22,6 +22,7 @@ def test_shared_storage_manifest_points_to_approved_drive_and_fallback() -> None
     assert "datasets/raw/ucinet" in storage["layout"]
     assert "datasets/raw/vehiclex" in storage["layout"]
     assert "models/vision" in storage["layout"]
+    assert "truth" in storage["layout"]
     vehiclex = storage["assets"]["vehiclex_veri_simulation"]
     assert vehiclex["source_file_id"] == "1wLmUWY5clm88Jcmu1e5ITMYNCht_mnds"
     assert vehiclex["size_bytes"] == 628_762_581

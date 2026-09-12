@@ -17,6 +17,7 @@ layout:
   - models/vision
   - models/onnx
   - runs
+  - truth
   - artifacts
   - logs
 assets:

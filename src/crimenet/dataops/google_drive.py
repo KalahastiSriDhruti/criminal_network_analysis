@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
@@ -14,6 +16,7 @@ DRIVE_LAYOUT = (
     "models/vision",
     "models/onnx",
     "runs",
+    "truth",
     "artifacts",
     "logs",
 )
@@ -100,3 +103,85 @@ def copy_drive_asset(
         )
         .execute()
     )
+
+
+def _md5(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    digest = hashlib.md5(usedforsecurity=False)
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def upload_file(
+    service: Any,
+    *,
+    local_path: str | Path,
+    target_parent_id: str,
+    target_name: str | None = None,
+    media_factory: Any | None = None,
+) -> dict:
+    """Upload once, returning an identical remote file and rejecting remote mutation."""
+
+    source = Path(local_path)
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    name = target_name or source.name
+    size = source.stat().st_size
+    checksum = _md5(source)
+    existing = find_child(service, parent_id=target_parent_id, name=name)
+    if existing:
+        remote_size = int(existing.get("size", -1))
+        remote_md5 = existing.get("md5Checksum")
+        if remote_size == size and remote_md5 == checksum:
+            return existing
+        raise FileExistsError(
+            f"append-only Drive target differs from local file: {name}"
+        )
+
+    if media_factory is None:
+        from googleapiclient.http import MediaFileUpload
+
+        media_factory = MediaFileUpload
+    media = media_factory(str(source), resumable=True)
+    return (
+        service.files()
+        .create(
+            body={"name": name, "parents": [target_parent_id]},
+            media_body=media,
+            fields="id,name,mimeType,md5Checksum,size,webViewLink",
+            supportsAllDrives=True,
+        )
+        .execute()
+    )
+
+
+def download_file(
+    service: Any,
+    *,
+    file_id: str,
+    target_path: str | Path,
+    downloader_factory: Any | None = None,
+) -> Path:
+    """Download a Drive file to a new local path using an atomic final rename."""
+
+    target = Path(target_path)
+    if target.exists():
+        raise FileExistsError(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_name(f".{target.name}.part")
+    if partial.exists():
+        raise FileExistsError(partial)
+
+    if downloader_factory is None:
+        from googleapiclient.http import MediaIoBaseDownload
+
+        downloader_factory = MediaIoBaseDownload
+    request = service.files().get_media(fileId=file_id, supportsAllDrives=True)
+    with partial.open("xb") as handle:
+        downloader = downloader_factory(handle, request)
+        complete = False
+        while not complete:
+            _, complete = downloader.next_chunk()
+    partial.replace(target)
+    return target
