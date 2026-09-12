@@ -94,6 +94,36 @@ def _sample_indices(rng: random.Random, population: int, rate: float) -> set[int
     return set(rng.sample(range(population), target))
 
 
+def load_and_map_covert_edges(
+    path: Path, persons: list[dict], covert_persons: int
+) -> list[dict]:
+    """Map published topology labels onto synthetic identities without leaking source identities."""
+
+    source = pd.read_csv(path)
+    labels = sorted(set(source["src"]) | set(source["dst"]))
+    mapping = {
+        label: persons[index % covert_persons]["person_id"] for index, label in enumerate(labels)
+    }
+    aggregate: dict[tuple[str, str, str, str, int], float] = {}
+    for row in source.itertuples(index=False):
+        src, dst = mapping[row.src], mapping[row.dst]
+        if src == dst:
+            continue
+        key = (str(row.network), str(row.layer), src, dst, int(row.phase))
+        aggregate[key] = aggregate.get(key, 0.0) + float(row.weight)
+    return [
+        {
+            "network": network,
+            "layer": layer,
+            "src": src,
+            "dst": dst,
+            "weight": weight,
+            "phase": phase,
+        }
+        for (network, layer, src, dst, phase), weight in sorted(aggregate.items())
+    ]
+
+
 def build_world(
     *,
     profile: str,
@@ -140,29 +170,35 @@ def build_world(
         }
         for i in range(counts.vehicles)
     ]
-    network_edges = []
-    for index in range(counts.covert_persons):
-        network_edges.append(
-            {
-                "network": "synthetic_covert_core",
-                "layer": ("calls", "finance", "association")[index % 3],
-                "src": persons[index]["person_id"],
-                "dst": persons[(index + 1) % counts.covert_persons]["person_id"],
-                "weight": 1 + index % 9,
-                "phase": 1 + index % 11,
-            }
+    covert_source = project_root / "data" / "covert" / "edges.csv"
+    if profile == "full" and covert_source.exists():
+        network_edges = load_and_map_covert_edges(
+            covert_source, persons=persons, covert_persons=counts.covert_persons
         )
-        if index % 3 == 0:
+    else:
+        network_edges = []
+        for index in range(counts.covert_persons):
             network_edges.append(
                 {
                     "network": "synthetic_covert_core",
-                    "layer": "calls",
+                    "layer": ("calls", "finance", "association")[index % 3],
                     "src": persons[index]["person_id"],
-                    "dst": persons[(index + 7) % counts.covert_persons]["person_id"],
-                    "weight": 2 + index % 5,
+                    "dst": persons[(index + 1) % counts.covert_persons]["person_id"],
+                    "weight": 1 + index % 9,
                     "phase": 1 + index % 11,
                 }
             )
+            if index % 3 == 0:
+                network_edges.append(
+                    {
+                        "network": "synthetic_covert_core",
+                        "layer": "calls",
+                        "src": persons[index]["person_id"],
+                        "dst": persons[(index + 7) % counts.covert_persons]["person_id"],
+                        "weight": 2 + index % 5,
+                        "phase": 1 + index % 11,
+                    }
+                )
     for index in range(counts.covert_persons, counts.persons):
         peer = counts.covert_persons + ((index + 11) % (counts.persons - counts.covert_persons))
         network_edges.append(
@@ -197,8 +233,14 @@ def build_world(
         )
     )
     subject_indices = list(range(distinct_subjects)) + sorted(two_spelling_people)
+    remaining_subject_pool = [
+        person_index
+        for person_index in range(counts.covert_persons)
+        if person_index not in two_spelling_people
+    ]
     subject_indices.extend(
-        index % counts.covert_persons for index in range(counts.firs - len(subject_indices))
+        remaining_subject_pool[index % len(remaining_subject_pool)]
+        for index in range(counts.firs - len(subject_indices))
     )
     rng.shuffle(subject_indices)
 
@@ -315,7 +357,14 @@ def build_world(
         notebook="A2_build_world",
         started_at=BASE_TS,
         package_versions={"schema": "1.0", "generator": "0.1.0"},
-        params={"profile": profile, "seed": seed, **asdict(counts)},
+        params={
+            "profile": profile,
+            "seed": seed,
+            "covert_topology": "ucinet_seven_networks"
+            if profile == "full" and covert_source.exists()
+            else "synthetic_fallback",
+            **asdict(counts),
+        },
     )
     (run_dir / "manifest.json").write_text(
         json.dumps(manifest.model_dump(mode="json"), indent=2, sort_keys=True) + "\n",

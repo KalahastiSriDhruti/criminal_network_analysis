@@ -4,19 +4,59 @@ datasets:
   - id: caviar
     purpose: temporal covert-network topology
     access: public
-    status: pending_download
-    licence: verify-before-redistribution
-    expected_size_mb: 5
-    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks
-    sha256: Unknown
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0064
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/caviar
+    sha256: 8fcdbcdd6634635309cfc464c476ac9ce520697de22474e4eee353a039c1dca2
   - id: noordin_top
     purpose: multi-layer covert-network topology
     access: public
-    status: pending_download
-    licence: verify-before-redistribution
-    expected_size_mb: 5
-    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks
-    sha256: Unknown
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0162
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/noordin-top
+    sha256: 14e4540a8ad08ecbd506f25b247b59476b8f334e71977b8745b9db4fc64199ef
+  - id: hijackers_911
+    purpose: prior-contact and associates covert-network topology
+    access: public
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0028
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/911-hijackers
+    sha256: c8bc49998aeae277e67a6cd281ebb616546714d62669996452d2a92cc797bd42
+  - id: london_gang
+    purpose: weighted gang-network topology
+    access: public
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0016
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/london-gang
+    sha256: e9b0f576459758c47abfa14f085acebe953a3c0f7c9071edc14073b0d32e02f1
+  - id: montreal_street_gangs
+    purpose: street-gang alliance network topology
+    access: public
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0012
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/montreal-street-gangs
+    sha256: 187808020e12d23c8b232fd98652cb4d1182a40551170a8eaa6e295c9d845bcc
+  - id: ndrangheta_mafia_2
+    purpose: temporal meeting co-attendance topology
+    access: public
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0035
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/ndrangheta-mafia-2
+    sha256: c1d95f0c78c9c93f56b1698cab1d072f16225d9f96a3c1c21fd7bee8372e7a99
+  - id: cocaine_dealing
+    purpose: drug-dealing network topology
+    access: public
+    status: normalised_committed
+    licence: source-available-citation-required-licence-not-stated
+    expected_size_mb: 0.0005
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks/cocaine-dealing-natarajan
+    sha256: 902e778fce49905866a7d89d191a21992484608665542d5ce0a7262ab8656666
   - id: veri_776
     purpose: vehicle re-identification benchmark
     access: request_gated

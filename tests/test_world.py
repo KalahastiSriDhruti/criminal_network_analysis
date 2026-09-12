@@ -9,7 +9,7 @@ import pandas as pd
 from crimenet.schema.artifacts import FIRDocument
 from crimenet.schema.enums import CrimeType
 from crimenet.synth.fir_render import INCIDENT_DETAILS, NARRATIVE_FRAMES, render_fir
-from crimenet.synth.world import build_world
+from crimenet.synth.world import build_world, load_and_map_covert_edges
 
 
 def _digest_tree(root: Path) -> dict[str, str]:
@@ -99,3 +99,18 @@ def test_noise_plan_hits_declared_rates_and_is_an_er_answer_key(tmp_path: Path) 
     assert counts["phone_digit_dropped"] == round(24 * 0.10)
     assert counts["vehicle_plate_omitted"] == round(24 * 0.20)
     assert counts["two_spelling"] == round(18 * 0.08)
+
+
+def test_published_topology_is_rekeyed_to_synthetic_people(tmp_path: Path) -> None:
+    source = tmp_path / "edges.csv"
+    pd.DataFrame(
+        [
+            {"network": "n", "layer": "calls", "src": "real:A", "dst": "real:B", "weight": 2, "phase": 1},
+            {"network": "n", "layer": "calls", "src": "real:B", "dst": "real:C", "weight": 1, "phase": 2},
+        ]
+    ).to_csv(source, index=False)
+    persons = [{"person_id": "P-0001"}, {"person_id": "P-0002"}, {"person_id": "P-0003"}]
+    edges = load_and_map_covert_edges(source, persons, covert_persons=3)
+    assert edges
+    assert all(edge["src"].startswith("P-") and edge["dst"].startswith("P-") for edge in edges)
+    assert "real:A" not in str(edges)

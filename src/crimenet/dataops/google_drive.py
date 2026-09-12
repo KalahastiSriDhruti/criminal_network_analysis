@@ -6,6 +6,9 @@ from typing import Any
 FOLDER_MIME = "application/vnd.google-apps.folder"
 DRIVE_LAYOUT = (
     "datasets/raw",
+    "datasets/raw/ucinet",
+    "datasets/raw/vehiclex",
+    "datasets/raw/veri_776",
     "datasets/processed",
     "models/nlp",
     "models/vision",

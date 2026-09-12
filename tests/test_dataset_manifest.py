@@ -19,7 +19,15 @@ def test_shared_storage_manifest_points_to_approved_drive_and_fallback() -> None
     storage = yaml.safe_load((ROOT / "manifests" / "storage.yaml").read_text(encoding="utf-8"))
     assert storage["root_folder_id"] == "1ltT6SE1Zscslh4vGJw-K2ww-KKH9auFJ"
     assert "datasets/raw" in storage["layout"]
+    assert "datasets/raw/ucinet" in storage["layout"]
+    assert "datasets/raw/vehiclex" in storage["layout"]
     assert "models/vision" in storage["layout"]
     vehiclex = storage["assets"]["vehiclex_veri_simulation"]
     assert vehiclex["source_file_id"] == "1wLmUWY5clm88Jcmu1e5ITMYNCht_mnds"
     assert vehiclex["size_bytes"] == 628_762_581
+    source_ids = [
+        asset["source_file_id"]
+        for asset in storage["assets"].values()
+        if "source_file_id" in asset
+    ]
+    assert len(source_ids) == len(set(source_ids)) == 8

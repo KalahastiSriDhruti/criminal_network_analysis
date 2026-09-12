@@ -9,6 +9,9 @@ policy:
   - training outputs include a manifest, metrics, parameters, and checksum
 layout:
   - datasets/raw
+  - datasets/raw/ucinet
+  - datasets/raw/vehiclex
+  - datasets/raw/veri_776
   - datasets/processed
   - models/nlp
   - models/vision
@@ -21,6 +24,41 @@ assets:
     source_file_id: 1wLmUWY5clm88Jcmu1e5ITMYNCht_mnds
     target: datasets/raw/vehiclex/VeRi_ReID_Simulation.zip
     size_bytes: 628762581
+    status: ready_for_colab_copy
+  ucinet_caviar:
+    source_file_id: 1Mbyd0O4q3KJKh9ve5sRwMArmLxzSIsKO
+    target: datasets/raw/ucinet/caviar.zip
+    size_bytes: 6378
+    status: ready_for_colab_copy
+  ucinet_noordin_top:
+    source_file_id: 1apNEQjmIEA2r_YJacuUlAtKwkaiQ1A_b
+    target: datasets/raw/ucinet/noordin_top.zip
+    size_bytes: 16247
+    status: ready_for_colab_copy
+  ucinet_hijackers_911:
+    source_file_id: 13cMB7-wWVAtIrpfRUnkTOG1xdx_JHLAZ
+    target: datasets/raw/ucinet/hijackers_911.zip
+    size_bytes: 2790
+    status: ready_for_colab_copy
+  ucinet_london_gang:
+    source_file_id: 1XRYei1DuvDVN8F7hGgOp3FOQjmpJRd8O
+    target: datasets/raw/ucinet/london_gang.zip
+    size_bytes: 1624
+    status: ready_for_colab_copy
+  ucinet_montreal_street_gangs:
+    source_file_id: 1FwdW2m3nIL4uygHLAfhieYvFP74qFI-v
+    target: datasets/raw/ucinet/montreal_street_gangs.zip
+    size_bytes: 1186
+    status: ready_for_colab_copy
+  ucinet_ndrangheta_mafia_2:
+    source_file_id: 18N6AURITI1nhIEPJCrzJbZfpEbKSvUTo
+    target: datasets/raw/ucinet/ndrangheta_mafia_2.zip
+    size_bytes: 3537
+    status: ready_for_colab_copy
+  ucinet_cocaine_dealing:
+    source_file_id: 1thI0J_yI4IZjz5z1FyOyc4URa9x_Kwel
+    target: datasets/raw/ucinet/cocaine_dealing.zip
+    size_bytes: 534
     status: ready_for_colab_copy
   veri_776:
     target: datasets/raw/veri_776

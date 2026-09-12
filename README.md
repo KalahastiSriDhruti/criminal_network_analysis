@@ -45,8 +45,10 @@ not be copied, exposed or redistributed until the provider replies with permissi
 | Phase | Status | Included now |
 |---|---|---|
 | P0 Foundations | Complete | package, schema, tests, CI, Makefile, dataset register, stub run |
-| P1 Ground-truth world | In progress | deterministic identities, exact noise plan, 5 FIR variants per crime, edges, CDRs, transactions, sightings, truth files |
-| P2–P6 Models and analytics | Not started | interfaces are frozen in the schema |
+| P1 Ground-truth world | In progress | 7 normalized covert networks / 4,630 edges, deterministic identities, exact noise plan, 5 FIR variants per crime, CDRs, transactions, sightings, truth files |
+| P2 Legal NLP | Started | deterministic phone, plate, amount, provision, account and IFSC extractor |
+| P3 Vehicle vision | Staged | public VehicleX fallback registered for Drive/Colab; VeRi-776 request pending |
+| P4–P6 Resolution, graph, risk | Not started | interfaces are frozen in the schema |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
