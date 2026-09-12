@@ -18,16 +18,89 @@ SECTIONS = {
     CrimeType.HURT: ["BNS 115"],
 }
 
-INCIDENTS = {
-    CrimeType.THEFT: "theft of cash and personal property",
-    CrimeType.BURGLARY: "house-breaking and removal of stored goods",
-    CrimeType.ROBBERY: "robbery by threat near the market road",
-    CrimeType.NDPS: "possession and movement of a prohibited substance",
-    CrimeType.CHEATING: "deception involving an online payment request",
-    CrimeType.EXTORTION: "a demand for money accompanied by threats",
-    CrimeType.VEHICLE_THEFT: "theft of a parked two-wheeler",
-    CrimeType.HURT: "voluntarily causing hurt during an altercation",
+# Five independently worded incident variants per crime type. They are wrapped in
+# five register-style narrative frames below, giving every crime type 5 templates.
+INCIDENT_DETAILS = {
+    CrimeType.THEFT: (
+        "cash and a mobile handset were removed from an unattended bag at the bus stand",
+        "personal property kept near the shop counter was found missing after closing time",
+        "a wallet was taken from the complainant during the evening market rush",
+        "stored electrical goods were removed without the owner's consent",
+        "cash kept in a locked office drawer was discovered missing in the morning",
+    ),
+    CrimeType.BURGLARY: (
+        "the rear door of a dwelling was forced and stored jewellery was removed",
+        "a shutter lock was broken during the night and cartons were taken from the premises",
+        "entry was gained through a window and household articles were carried away",
+        "a warehouse padlock was cut and sealed stock was removed",
+        "the complainant returned to find the residence open and valuables missing",
+    ),
+    CrimeType.ROBBERY: (
+        "the complainant was threatened near the market road and made to hand over cash",
+        "two persons restrained the informant and took a phone and purse",
+        "property was taken by show of force beside the service lane",
+        "the informant was intercepted and dispossessed of a bag after a threat",
+        "cash was taken from the counter after the staff were intimidated",
+    ),
+    CrimeType.NDPS: (
+        "a packet suspected to contain a prohibited substance was recovered during checking",
+        "sealed pouches of suspected contraband were found during a lawful search",
+        "the movement of a bag containing suspected narcotic material was reported",
+        "substance packets were recovered and secured for weighing and forensic examination",
+        "information about possession of suspected contraband was reduced to writing",
+    ),
+    CrimeType.CHEATING: (
+        "money was induced through a false online payment request and misleading representation",
+        "the complainant transferred funds after relying on a fraudulent customer-care message",
+        "an advance was collected on a promise to supply goods that were never delivered",
+        "account credentials were obtained by deception and an unauthorised transfer followed",
+        "the informant was persuaded to pay into an account using a fabricated identity",
+    ),
+    CrimeType.EXTORTION: (
+        "money was demanded with a threat of harm if payment was not made",
+        "repeated calls demanded payment and threatened damage to the complainant's business",
+        "the informant was compelled to arrange cash after an intimidation message",
+        "a demand for protection money was accompanied by threats to family members",
+        "payment was sought under threat of publishing private information",
+    ),
+    CrimeType.VEHICLE_THEFT: (
+        "a parked two-wheeler was missing from outside the residence when the owner returned",
+        "a motorcycle secured near the station approach road was removed without consent",
+        "the complainant found the parking lock broken and the scooter absent",
+        "a vehicle left in the market parking area could not be found after closing time",
+        "the owner reported that the parked vehicle had been taken during the night",
+    ),
+    CrimeType.HURT: (
+        "hurt was caused during an altercation after a verbal dispute",
+        "the complainant sustained injuries when struck during a quarrel",
+        "an argument near the premises escalated and bodily injury was caused",
+        "the informant reported being assaulted after objecting to abusive conduct",
+        "a dispute over payment resulted in an assault requiring medical attention",
+    ),
 }
+
+NARRATIVE_FRAMES = (
+    (
+        "On {date}, the informant appeared at {station} Police Station and stated that {detail}. "
+        'The complainant stated, "I request that the matter be enquired into and lawful action be taken." '
+    ),
+    (
+        "A written complaint was received at {station} Police Station on {date}. It records that "
+        "{detail}. The complainant affirmed the facts and requested registration of the information. "
+    ),
+    (
+        "Today, {date}, the duty officer at {station} Police Station reduced the oral information to "
+        "writing. The informant reported that {detail}. The statement was read over and admitted correct. "
+    ),
+    (
+        "The complainant attended {station} Police Station on {date} and presented a signed statement. "
+        "According to that statement, {detail}. The complainant sought investigation of the occurrence. "
+    ),
+    (
+        "At {station} Police Station, information concerning an incident dated {date} was entered in the "
+        "station record. The complainant stated that {detail} and requested action according to law. "
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -44,6 +117,8 @@ def _misspell(name: str, rng: random.Random) -> str:
     if len(target) > 4:
         index = rng.randrange(1, len(target) - 1)
         target = target[:index] + target[index + 1 :]
+    else:
+        target = target + target[-1]
     parts[0] = target
     return " ".join(parts)
 
@@ -58,34 +133,87 @@ def render_fir(
     vehicle_plate: str,
     crime_type: CrimeType,
     rng: random.Random,
+    template_index: int | None = None,
+    noise_kinds: frozenset[str] | None = None,
+    alias: str | None = None,
 ) -> RenderedFIR:
+    """Render one FIR and its exact gold spans.
+
+    ``noise_kinds`` lets the world builder allocate exact, seeded corruption rates.
+    Omitting it preserves probabilistic standalone use.
+    """
+
+    if noise_kinds is None:
+        selected = {
+            kind
+            for kind, rate in (("name", 0.15), ("phone", 0.10), ("vehicle_plate", 0.20))
+            if rng.random() < rate
+        }
+    else:
+        selected = set(noise_kinds)
+
     noise: list[dict[str, str]] = []
     shown_name = subject_name
+    if "alias" in selected and alias:
+        shown_name = alias
+        noise.append(
+            {"kind": "alias", "field": "name", "original": subject_name, "rendered": shown_name}
+        )
+    if "name" in selected or "two_spelling" in selected:
+        before = shown_name
+        shown_name = _misspell(shown_name, rng)
+        noise.append(
+            {
+                "kind": "two_spelling" if "two_spelling" in selected else "name_misspelling",
+                "field": "name",
+                "original": before,
+                "rendered": shown_name,
+            }
+        )
+
     shown_phone = subject_phone
-    shown_plate = vehicle_plate
-    if rng.random() < 0.15:
-        shown_name = _misspell(subject_name, rng)
-        noise.append({"field": "name", "original": subject_name, "rendered": shown_name})
-    if rng.random() < 0.10:
+    if "phone" in selected:
         drop = rng.randrange(len(subject_phone))
         shown_phone = subject_phone[:drop] + subject_phone[drop + 1 :]
-        noise.append({"field": "phone", "original": subject_phone, "rendered": shown_phone})
-    if rng.random() < 0.20:
+        noise.append(
+            {
+                "kind": "phone_digit_dropped",
+                "field": "phone",
+                "original": subject_phone,
+                "rendered": shown_phone,
+            }
+        )
+
+    shown_plate = vehicle_plate
+    if "vehicle_plate" in selected:
         shown_plate = "Unknown"
-        noise.append({"field": "vehicle_plate", "original": vehicle_plate, "rendered": "omitted"})
+        noise.append(
+            {
+                "kind": "vehicle_plate_omitted",
+                "field": "vehicle_plate",
+                "original": vehicle_plate,
+                "rendered": "omitted",
+            }
+        )
 
     plate_sentence = (
-        "No registration number could be read from the available view."
+        "No registration number could be read or supplied from the available material. "
         if shown_plate == "Unknown"
-        else f"A vehicle bearing registration {shown_plate} was noted near the location."
+        else f"A vehicle bearing registration {shown_plate} was noted near the place of occurrence. "
+    )
+    chosen_template = template_index if template_index is not None else rng.randrange(len(NARRATIVE_FRAMES))
+    prefix = NARRATIVE_FRAMES[chosen_template % len(NARRATIVE_FRAMES)].format(
+        date=incident_date.strftime("%d %B %Y"),
+        station=station,
+        detail=INCIDENT_DETAILS[crime_type][chosen_template % 5],
     )
     text = (
-        f"On {incident_date.strftime('%d %B %Y')}, the informant attended {station} Police Station "
-        f"and reported {INCIDENTS[crime_type]}. During preliminary enquiry, the name {shown_name} "
-        f"and contact number {shown_phone} appeared in the records supplied by the informant. "
-        f"{plate_sentence} The information is recorded for investigation under "
-        f"{', '.join(SECTIONS[crime_type])}. This entry records the statement as received; "
-        "the identity and role of each person require independent verification."
+        f"{prefix}The complainant's statement further records that, during preliminary enquiry, "
+        f"the name {shown_name} and contact number {shown_phone} "
+        f"appeared in the material supplied by the informant. {plate_sentence}"
+        f"The information is recorded under {', '.join(SECTIONS[crime_type])}. "
+        "This record preserves the statement as received; every identity and alleged role requires "
+        "independent verification by an authorised investigator."
     )
     document = FIRDocument(
         fir_id=fir_id,
@@ -122,8 +250,7 @@ def render_fir(
                 extractor=Extractor.RULE,
             )
         )
-    person_span = spans[0]
-    phone_span = spans[1]
+    person_span, phone_span = spans[:2]
     relations = [
         FIRRelation(
             fir_id=fir_id,
@@ -135,4 +262,3 @@ def render_fir(
         )
     ]
     return RenderedFIR(document=document, spans=spans, relations=relations, noise=noise)
-

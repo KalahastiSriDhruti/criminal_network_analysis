@@ -1,20 +1,20 @@
-{"account":"SUTRA00000000","address":"10, Kalyan Road","community":"C-00","covert_core":true,"name":"Mahika Keer","person_id":"P-0001","phones":["+917000000000"]}
-{"account":"SUTRA00000001","address":"11, Harbour Ward","community":"C-01","covert_core":true,"name":"Amruta Parmar","person_id":"P-0002","phones":["+917000000003","+917000000004"]}
-{"account":"SUTRA00000002","address":"12, Market Yard","community":"C-02","covert_core":true,"name":"Zaitra Deshmukh","person_id":"P-0003","phones":["+917000000006","+917000000007","+917000000008"]}
-{"account":"SUTRA00000003","address":"13, Old Mill Road","community":"C-00","covert_core":true,"name":"Jagrati Chahal","person_id":"P-0004","phones":["+917000000009"]}
-{"account":"SUTRA00000004","address":"14, Transit Colony","community":"C-01","covert_core":true,"name":"Udarsh Randhawa","person_id":"P-0005","phones":["+917000000012","+917000000013"]}
-{"account":"SUTRA00000005","address":"15, Kalyan Road","community":"C-02","covert_core":true,"name":"Jagdish Apte","person_id":"P-0006","phones":["+917000000015","+917000000016","+917000000017"]}
-{"account":"SUTRA00000006","address":"16, Harbour Ward","community":"C-00","covert_core":true,"name":"Diya Kar","person_id":"P-0007","phones":["+917000000018"]}
-{"account":"SUTRA00000007","address":"17, Market Yard","community":"C-01","covert_core":true,"name":"Abha Kothari","person_id":"P-0008","phones":["+917000000021","+917000000022"]}
-{"account":"SUTRA00000008","address":"18, Old Mill Road","community":"C-02","covert_core":false,"name":"Garima Chaudry","person_id":"P-0009","phones":["+917000000024","+917000000025","+917000000026"]}
-{"account":"SUTRA00000009","address":"19, Transit Colony","community":"C-00","covert_core":false,"name":"Vidhi Badal","person_id":"P-0010","phones":["+917000000027"]}
-{"account":"SUTRA00000010","address":"20, Kalyan Road","community":"C-01","covert_core":false,"name":"Sai Pandit","person_id":"P-0011","phones":["+917000000030","+917000000031"]}
-{"account":"SUTRA00000011","address":"21, Harbour Ward","community":"C-02","covert_core":false,"name":"Meera Lad","person_id":"P-0012","phones":["+917000000033","+917000000034","+917000000035"]}
-{"account":"SUTRA00000012","address":"22, Market Yard","community":"C-00","covert_core":false,"name":"Kashish Thaker","person_id":"P-0013","phones":["+917000000036"]}
-{"account":"SUTRA00000013","address":"23, Old Mill Road","community":"C-01","covert_core":false,"name":"Ubika Chhabra","person_id":"P-0014","phones":["+917000000039","+917000000040"]}
-{"account":"SUTRA00000014","address":"24, Transit Colony","community":"C-02","covert_core":false,"name":"Qushi Keer","person_id":"P-0015","phones":["+917000000042","+917000000043","+917000000044"]}
-{"account":"SUTRA00000015","address":"25, Kalyan Road","community":"C-00","covert_core":false,"name":"Mason Ahluwalia","person_id":"P-0016","phones":["+917000000045"]}
-{"account":"SUTRA00000016","address":"26, Harbour Ward","community":"C-01","covert_core":false,"name":"Om Raja","person_id":"P-0017","phones":["+917000000048","+917000000049"]}
-{"account":"SUTRA00000017","address":"27, Market Yard","community":"C-02","covert_core":false,"name":"Faras Saini","person_id":"P-0018","phones":["+917000000051","+917000000052","+917000000053"]}
-{"account":"SUTRA00000018","address":"28, Old Mill Road","community":"C-00","covert_core":false,"name":"Lavanya Dhawan","person_id":"P-0019","phones":["+917000000054"]}
-{"account":"SUTRA00000019","address":"29, Transit Colony","community":"C-01","covert_core":false,"name":"Tripti Bobal","person_id":"P-0020","phones":["+917000000057","+917000000058"]}
+{"account":"SUTRA00000000","address":"10, Kalyan Road","aliases":[],"community":"C-00","covert_core":true,"name":"Mahika Keer","person_id":"P-0001","phones":["+917000000000"]}
+{"account":"SUTRA00000001","address":"11, Harbour Ward","aliases":[],"community":"C-01","covert_core":true,"name":"Amruta Parmar","person_id":"P-0002","phones":["+917000000003","+917000000004"]}
+{"account":"SUTRA00000002","address":"12, Market Yard","aliases":[],"community":"C-02","covert_core":true,"name":"Zaitra Deshmukh","person_id":"P-0003","phones":["+917000000006","+917000000007","+917000000008"]}
+{"account":"SUTRA00000003","address":"13, Old Mill Road","aliases":[],"community":"C-00","covert_core":true,"name":"Jagrati Chahal","person_id":"P-0004","phones":["+917000000009"]}
+{"account":"SUTRA00000004","address":"14, Transit Colony","aliases":[],"community":"C-01","covert_core":true,"name":"Udarsh Randhawa","person_id":"P-0005","phones":["+917000000012","+917000000013"]}
+{"account":"SUTRA00000005","address":"15, Kalyan Road","aliases":[],"community":"C-02","covert_core":true,"name":"Jagdish Apte","person_id":"P-0006","phones":["+917000000015","+917000000016","+917000000017"]}
+{"account":"SUTRA00000006","address":"16, Harbour Ward","aliases":[],"community":"C-00","covert_core":true,"name":"Diya Kar","person_id":"P-0007","phones":["+917000000018"]}
+{"account":"SUTRA00000007","address":"17, Market Yard","aliases":[],"community":"C-01","covert_core":true,"name":"Abha Kothari","person_id":"P-0008","phones":["+917000000021","+917000000022"]}
+{"account":"SUTRA00000008","address":"18, Old Mill Road","aliases":[],"community":"C-02","covert_core":false,"name":"Garima Chaudry","person_id":"P-0009","phones":["+917000000024","+917000000025","+917000000026"]}
+{"account":"SUTRA00000009","address":"19, Transit Colony","aliases":[],"community":"C-00","covert_core":false,"name":"Vidhi Badal","person_id":"P-0010","phones":["+917000000027"]}
+{"account":"SUTRA00000010","address":"20, Kalyan Road","aliases":["Sai Bhai"],"community":"C-01","covert_core":false,"name":"Sai Pandit","person_id":"P-0011","phones":["+917000000030","+917000000031"]}
+{"account":"SUTRA00000011","address":"21, Harbour Ward","aliases":[],"community":"C-02","covert_core":false,"name":"Meera Lad","person_id":"P-0012","phones":["+917000000033","+917000000034","+917000000035"]}
+{"account":"SUTRA00000012","address":"22, Market Yard","aliases":["Kashish Master"],"community":"C-00","covert_core":false,"name":"Kashish Thaker","person_id":"P-0013","phones":["+917000000036"]}
+{"account":"SUTRA00000013","address":"23, Old Mill Road","aliases":[],"community":"C-01","covert_core":false,"name":"Ubika Chhabra","person_id":"P-0014","phones":["+917000000039","+917000000040"]}
+{"account":"SUTRA00000014","address":"24, Transit Colony","aliases":[],"community":"C-02","covert_core":false,"name":"Qushi Keer","person_id":"P-0015","phones":["+917000000042","+917000000043","+917000000044"]}
+{"account":"SUTRA00000015","address":"25, Kalyan Road","aliases":[],"community":"C-00","covert_core":false,"name":"Mason Ahluwalia","person_id":"P-0016","phones":["+917000000045"]}
+{"account":"SUTRA00000016","address":"26, Harbour Ward","aliases":[],"community":"C-01","covert_core":false,"name":"Om Raja","person_id":"P-0017","phones":["+917000000048","+917000000049"]}
+{"account":"SUTRA00000017","address":"27, Market Yard","aliases":[],"community":"C-02","covert_core":false,"name":"Faras Saini","person_id":"P-0018","phones":["+917000000051","+917000000052","+917000000053"]}
+{"account":"SUTRA00000018","address":"28, Old Mill Road","aliases":[],"community":"C-00","covert_core":false,"name":"Lavanya Dhawan","person_id":"P-0019","phones":["+917000000054"]}
+{"account":"SUTRA00000019","address":"29, Transit Colony","aliases":[],"community":"C-01","covert_core":false,"name":"Tripti Bobal","person_id":"P-0020","phones":["+917000000057","+917000000058"]}

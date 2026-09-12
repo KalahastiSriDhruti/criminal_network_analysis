@@ -5,6 +5,7 @@ PIP ?= .venv/bin/pip
 
 setup:
 	python3 -m venv .venv
+	-chflags -R nohidden .venv
 	$(PIP) install --upgrade pip
 	$(PIP) install -e ".[dev]"
 	PRE_COMMIT_HOME=.cache/pre-commit .venv/bin/pre-commit install

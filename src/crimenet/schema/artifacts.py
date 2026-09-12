@@ -19,6 +19,15 @@ class RunManifest(ArtifactModel):
     params: dict[str, Any]
 
 
+class CovertEdge(ArtifactModel):
+    network: str
+    layer: str
+    src: str
+    dst: str
+    weight: float = Field(gt=0)
+    phase: int = Field(ge=1)
+
+
 class FIRDocument(ArtifactModel):
     fir_id: str
     station: str
@@ -183,4 +192,3 @@ class EvaluationLedger(ArtifactModel):
     run_id: str
     generated_at: datetime
     metrics: list[EvaluationMetric] = Field(min_length=1)
-

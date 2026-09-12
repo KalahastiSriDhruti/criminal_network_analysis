@@ -83,6 +83,17 @@ def _plate(index: int) -> str:
     return f"{states[index % len(states)]}-{10 + index % 80:02d}-{chr(65 + index % 26)}{chr(65 + (index // 26) % 26)}-{1000 + index:04d}"
 
 
+def _alias(name: str, index: int) -> str:
+    first = name.split()[0]
+    suffixes = ("Bhai", "Anna", "Master", "Chotu", "Raja")
+    return f"{first} {suffixes[index % len(suffixes)]}"
+
+
+def _sample_indices(rng: random.Random, population: int, rate: float) -> set[int]:
+    target = round(population * rate)
+    return set(rng.sample(range(population), target))
+
+
 def build_world(
     *,
     profile: str,
@@ -104,13 +115,16 @@ def build_world(
     run_dir.mkdir(parents=True)
     truth_dir.mkdir(parents=True)
 
+    alias_person_indices = _sample_indices(rng, counts.persons, 0.12)
     persons = []
     for index in range(counts.persons):
         phone_count = 1 + (index % 3)
+        name = fake.name()
         persons.append(
             {
                 "person_id": f"P-{index + 1:04d}",
-                "name": fake.name(),
+                "name": name,
+                "aliases": [_alias(name, index)] if index in alias_person_indices else [],
                 "phones": [_phone(index, slot) for slot in range(phone_count)],
                 "address": f"{10 + index % 220}, {AREAS[index % len(AREAS)]}",
                 "account": _account(index),
@@ -162,11 +176,59 @@ def build_world(
             }
         )
 
-    fir_docs, ner_gold, relations_gold, noise_log = [], [], [], []
+    fir_docs, ner_gold, relations_gold = [], [], []
+    noise_log = [
+        {
+            "fir_id": "WORLD",
+            "person_id": persons[index]["person_id"],
+            "kind": "alias_assignment",
+            "field": "name",
+            "original": persons[index]["name"],
+            "rendered": persons[index]["aliases"][0],
+        }
+        for index in sorted(alias_person_indices)
+    ]
     crimes = list(CrimeType)
+    distinct_subjects = min(counts.covert_persons, counts.firs)
+    two_spelling_people = set(
+        rng.sample(
+            range(distinct_subjects),
+            min(round(distinct_subjects * 0.08), max(0, counts.firs - distinct_subjects)),
+        )
+    )
+    subject_indices = list(range(distinct_subjects)) + sorted(two_spelling_people)
+    subject_indices.extend(
+        index % counts.covert_persons for index in range(counts.firs - len(subject_indices))
+    )
+    rng.shuffle(subject_indices)
+
+    second_spelling_firs: set[int] = set()
+    seen_subjects: set[int] = set()
+    for fir_index, subject_index in enumerate(subject_indices):
+        if subject_index in two_spelling_people and subject_index in seen_subjects:
+            second_spelling_firs.add(fir_index)
+        seen_subjects.add(subject_index)
+
+    altered_name_firs = set(second_spelling_firs)
+    remaining_name_target = max(0, round(counts.firs * 0.15) - len(altered_name_firs))
+    name_candidates = [index for index in range(counts.firs) if index not in altered_name_firs]
+    altered_name_firs.update(rng.sample(name_candidates, remaining_name_target))
+    phone_noise_firs = _sample_indices(rng, counts.firs, 0.10)
+    plate_omission_firs = _sample_indices(rng, counts.firs, 0.20)
+
     for index in range(counts.firs):
-        person = persons[index % counts.covert_persons]
+        person_index = subject_indices[index]
+        person = persons[person_index]
         vehicle = vehicles[index % len(vehicles)]
+        noise_kinds: set[str] = set()
+        if index in altered_name_firs:
+            noise_kinds.add("two_spelling" if index in second_spelling_firs else "name")
+        if index in phone_noise_firs:
+            noise_kinds.add("phone")
+        if index in plate_omission_firs:
+            noise_kinds.add("vehicle_plate")
+        if person["aliases"] and index not in altered_name_firs:
+            noise_kinds.add("alias")
         rendered = render_fir(
             fir_id=f"FIR-2026-{index + 1:04d}",
             incident_date=date(2026, 8, 1) + timedelta(days=index % 30),
@@ -176,11 +238,21 @@ def build_world(
             vehicle_plate=vehicle["plate"],
             crime_type=crimes[index % len(crimes)],
             rng=rng,
+            template_index=index % 5,
+            noise_kinds=frozenset(noise_kinds),
+            alias=person["aliases"][0] if person["aliases"] else None,
         )
         fir_docs.append(rendered.document)
         ner_gold.extend(rendered.spans)
         relations_gold.extend(rendered.relations)
-        noise_log.extend({"fir_id": rendered.document.fir_id, **item} for item in rendered.noise)
+        noise_log.extend(
+            {
+                "fir_id": rendered.document.fir_id,
+                "person_id": person["person_id"],
+                **item,
+            }
+            for item in rendered.noise
+        )
 
     calls = []
     for index in range(counts.calls):

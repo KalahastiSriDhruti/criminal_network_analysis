@@ -4,8 +4,8 @@ Sutra is an explainable, investigator-led system for joining FIR, call, transact
 vehicle and camera records into an auditable multi-relational network.
 
 The build follows `sutra-build-plan.html`. The repository is currently at **P0 complete / P1
-started**: its artifact contract, standing-order tests, CI, seeded world generator and
-investigator-interface prototype are runnable.
+in progress**: its artifact contract, standing-order tests, CI, seeded world generator,
+covert-network normaliser and investigator-interface prototype are runnable.
 
 ## Start locally
 
@@ -19,6 +19,16 @@ make ui
 - Investigator prototype: `http://127.0.0.1:5173`
 - Generated smoke runs: `data/runs/`
 - Hidden synthetic answer keys: `truth/` (gitignored)
+
+## Shared storage and Colab
+
+Large datasets, trained weights and run artifacts belong in the project Google Drive, not Git.
+The approved folder and layout are declared in `manifests/storage.yaml`. Open
+`notebooks/A0_drive_bootstrap.ipynb` in Colab to create the layout and idempotently copy the
+directly available 599.7 MiB VehicleX-to-VeRi synthetic fallback into `datasets/raw`.
+
+VeRi-776 remains request-gated. The access email was sent on 12 September 2026; its files must
+not be copied, exposed or redistributed until the provider replies with permission.
 
 ## Safety invariants
 
@@ -35,11 +45,10 @@ make ui
 | Phase | Status | Included now |
 |---|---|---|
 | P0 Foundations | Complete | package, schema, tests, CI, Makefile, dataset register, stub run |
-| P1 Ground-truth world | In progress | deterministic identities, edges, FIRs, CDRs, transactions, sightings, truth files |
+| P1 Ground-truth world | In progress | deterministic identities, exact noise plan, 5 FIR variants per crime, edges, CDRs, transactions, sightings, truth files |
 | P2–P6 Models and analytics | Not started | interfaces are frozen in the schema |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
 The prototype contains synthetic demonstration records only. It does not assert anything about
 real people.
-

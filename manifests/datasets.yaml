@@ -20,10 +20,18 @@ datasets:
   - id: veri_776
     purpose: vehicle re-identification benchmark
     access: request_gated
-    status: request_not_confirmed
+    status: request_sent_2026-09-12
     licence: non-commercial-research-request
     expected_size_mb: Unknown
     url: https://github.com/JDAI-CV/VeRidataset
+    sha256: Unknown
+  - id: vehiclex_veri_simulation
+    purpose: directly available synthetic fallback for vehicle re-identification pretraining
+    access: public_google_drive
+    status: ready_for_colab_copy
+    licence: research-use-per-upstream-repository
+    expected_size_mb: 628.8
+    url: https://drive.google.com/file/d/1wLmUWY5clm88Jcmu1e5ITMYNCht_mnds/view
     sha256: Unknown
   - id: saml_d
     purpose: transaction typology calibration

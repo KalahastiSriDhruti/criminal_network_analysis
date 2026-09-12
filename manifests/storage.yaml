@@ -1,0 +1,27 @@
+version: 1
+provider: google_drive
+root_folder_id: 1ltT6SE1Zscslh4vGJw-K2ww-KKH9auFJ
+root_url: https://drive.google.com/drive/folders/1ltT6SE1Zscslh4vGJw-K2ww-KKH9auFJ
+policy:
+  - raw datasets and model weights stay out of Git
+  - restricted datasets are never made public or redistributed
+  - every copied asset keeps its upstream URL and access terms
+  - training outputs include a manifest, metrics, parameters, and checksum
+layout:
+  - datasets/raw
+  - datasets/processed
+  - models/nlp
+  - models/vision
+  - models/onnx
+  - runs
+  - artifacts
+  - logs
+assets:
+  vehiclex_veri_simulation:
+    source_file_id: 1wLmUWY5clm88Jcmu1e5ITMYNCht_mnds
+    target: datasets/raw/vehiclex/VeRi_ReID_Simulation.zip
+    size_bytes: 628762581
+    status: ready_for_colab_copy
+  veri_776:
+    target: datasets/raw/veri_776
+    status: awaiting_authorisation_reply
