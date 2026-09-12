@@ -21,16 +21,16 @@ datasets:
     purpose: vehicle re-identification benchmark
     access: request_gated
     status: request_not_confirmed
-    licence: research-only-request
-    expected_size_mb: 953
+    licence: non-commercial-research-request
+    expected_size_mb: Unknown
     url: https://github.com/JDAI-CV/VeRidataset
     sha256: Unknown
   - id: saml_d
     purpose: transaction typology calibration
     access: kaggle_terms_required
     status: pending_access
-    licence: verify-kaggle-terms
-    expected_size_mb: 930
+    licence: CC-BY-NC-SA-4.0
+    expected_size_mb: Unknown
     url: https://www.kaggle.com/datasets/berkanoztas/synthetic-transaction-monitoring-dataset-aml
     sha256: Unknown
   - id: card_ai
@@ -46,7 +46,6 @@ datasets:
     access: public
     status: pending_download
     licence: open-data-verify-at-source
-    expected_size_mb: 500
-    url: https://dataverse.harvard.edu/dataverse/bigdatachallenge
+    expected_size_mb: Unknown
+    url: https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/EGZHFV
     sha256: Unknown
-
