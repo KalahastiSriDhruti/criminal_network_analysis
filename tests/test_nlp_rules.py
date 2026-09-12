@@ -40,3 +40,14 @@ def test_rules_handle_indian_amount_words_and_reject_bad_identifiers() -> None:
     assert "PHONE" not in grouped
     assert "VEHICLE" not in grouped
     assert "ACCOUNT" not in grouped
+
+
+def test_rules_extract_bare_bns_ipc_and_nested_ndps_provisions() -> None:
+    text = "Recorded under BNS 305, BNS 331 and NDPS 20(b)(ii); earlier IPC 379 applied."
+    provisions = _by_label(text)["PROVISION"]
+    assert [hit.normalised for hit in provisions] == [
+        "BNS 305",
+        "BNS 331",
+        "NDPS 20(B)(II)",
+        "IPC 379",
+    ]

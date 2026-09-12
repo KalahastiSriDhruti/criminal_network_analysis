@@ -59,10 +59,14 @@ NUMERIC_AMOUNT_RE = re.compile(r"(?i)(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.\d{1,
 WORD_AMOUNT_RE = re.compile(
     r"(?i)\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|[0-9]+(?:\.[0-9]+)?)\s+(thousand|lakh|lac|crore)s?\b"
 )
+PROVISION_TOKEN = r"[0-9]{1,3}[A-Z]?(?:\([a-z0-9]+\))*"
 SECTION_RE = re.compile(
     r"(?i)\b(?:(BNS|IPC|NDPS)\s*)?(?:section(?:s)?|sec\.?|u/s)\s*"
-    r"([0-9]{1,3}[A-Z]?(?:\([a-z0-9]+\))?(?:\s*(?:,|and|r/w)\s*[0-9]{1,3}[A-Z]?(?:\([a-z0-9]+\))?)*)"
+    rf"({PROVISION_TOKEN}(?:\s*(?:,|and|r/w)\s*{PROVISION_TOKEN})*)"
     r"(?:\s+(BNS|IPC|NDPS))?"
+)
+BARE_SECTION_RE = re.compile(
+    rf"(?i)\b(BNS|IPC|NDPS)\s+({PROVISION_TOKEN})(?![A-Z0-9(])"
 )
 
 WORD_NUMBERS = {
@@ -177,6 +181,16 @@ def extract_rule_hits(text: str) -> list[RuleHit]:
         hits.append(
             RuleHit(match.start(), match.end(), match.group(), "PROVISION", f"{code} {normalised}")
         )
+    for match in BARE_SECTION_RE.finditer(text):
+        hits.append(
+            RuleHit(
+                match.start(),
+                match.end(),
+                match.group(),
+                "PROVISION",
+                f"{match.group(1).upper()} {match.group(2).upper()}",
+            )
+        )
 
     for match in IFSC_RE.finditer(text):
         hits.append(RuleHit(match.start(), match.end(), match.group(), "IFSC", match.group().upper()))
@@ -184,7 +198,11 @@ def extract_rule_hits(text: str) -> list[RuleHit]:
         start, end = match.span(1)
         hits.append(RuleHit(start, end, match.group(1), "ACCOUNT", match.group(1)))
 
-    return sorted(hits, key=lambda hit: (hit.start, hit.end, hit.label))
+    unique_hits = {
+        (hit.start, hit.end, hit.label, hit.normalised): hit
+        for hit in hits
+    }
+    return sorted(unique_hits.values(), key=lambda hit: (hit.start, hit.end, hit.label))
 
 
 def extract_rule_spans(fir_id: str, text: str) -> list[NERSpan]:

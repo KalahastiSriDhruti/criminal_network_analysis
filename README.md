@@ -46,7 +46,7 @@ not be copied, exposed or redistributed until the provider replies with permissi
 |---|---|---|
 | P0 Foundations | Complete | package, schema, tests, CI, Makefile, dataset register, stub run |
 | P1 Ground-truth world | In progress | 7 normalized covert networks / 4,630 edges, deterministic identities, exact noise plan, 5 FIR variants per crime, CDRs, transactions, sightings, truth files |
-| P2 Legal NLP | Started | deterministic phone, plate, amount, provision, account and IFSC extractor |
+| P2 Legal NLP | In progress | deterministic structural extractor, precedence-aware merge, candidate audit trail, append-only stage runner |
 | P3 Vehicle vision | Staged | public VehicleX fallback registered for Drive/Colab; VeRi-776 request pending |
 | P4–P6 Resolution, graph, risk | Not started | interfaces are frozen in the schema |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
@@ -54,3 +54,18 @@ not be copied, exposed or redistributed until the provider replies with permissi
 
 The prototype contains synthetic demonstration records only. It does not assert anything about
 real people.
+
+The CPU-only P2 baseline can be run without Colab or model weights. Choose a fresh output
+directory because stage artifacts are append-only:
+
+```bash
+.venv/bin/python scripts/run_rule_ner.py \
+  data/runs/<run_id>/01_fir_docs.jsonl \
+  /path/to/fresh-stage-output
+```
+
+On the current 240-FIR full synthetic run this validates and writes 678 deterministic mentions:
+216 phones, 192 vehicles and 270 legal provisions. Combined runs will write model candidates
+alongside rule candidates in `02_ner_spans.jsonl`; `nlp/merge.py` resolves overlaps into the frozen
+`03_fir_entities.jsonl` contract while retaining every losing candidate for audit and the
+Confidence Lens.
