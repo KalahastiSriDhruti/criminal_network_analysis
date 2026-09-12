@@ -1,2 +1,0 @@
-[console_scripts]
-sutra-world = crimenet.synth.world:main
