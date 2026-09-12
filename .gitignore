@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+.cache/
 .env
 .DS_Store
 .neo4j/

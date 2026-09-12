@@ -1,0 +1,14 @@
+repos:
+  - repo: local
+    hooks:
+      - id: nbstripout
+        name: strip notebook outputs
+        entry: .venv/bin/nbstripout
+        language: system
+        files: \.ipynb$
+      - id: ruff-check
+        name: ruff check
+        entry: .venv/bin/ruff check
+        language: system
+        types: [python]
+

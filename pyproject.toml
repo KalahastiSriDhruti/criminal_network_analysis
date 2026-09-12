@@ -21,6 +21,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+  "nbstripout>=0.8,<1",
+  "pre-commit>=4,<5",
   "pytest>=8.3,<9",
   "pytest-cov>=6,<7",
   "ruff>=0.9,<1",
@@ -46,4 +48,3 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-

@@ -7,6 +7,7 @@ setup:
 	python3 -m venv .venv
 	$(PIP) install --upgrade pip
 	$(PIP) install -e ".[dev]"
+	PRE_COMMIT_HOME=.cache/pre-commit .venv/bin/pre-commit install
 
 verify:
 	$(PYTHON) -m pytest -q
@@ -28,4 +29,3 @@ ui:
 
 clean-generated:
 	@echo "Generated runs are retained by default. Remove a specific run manually after review."
-
