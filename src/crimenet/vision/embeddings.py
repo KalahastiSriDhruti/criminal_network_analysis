@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+EMBEDDING_DIM = 512
+VEHICLEX_NAME = re.compile(
+    r"^(?P<vehicle>\d{4})_c(?P<camera>\d{3})_(?P<sequence>\d+)\.(?:jpe?g|png)$",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class VehicleXRef:
+    image_id: str
+    vehicle_id: str
+    camera_id: str
+    sequence: int
+
+
+def parse_vehiclex_filename(path: str | Path) -> VehicleXRef:
+    name = Path(path).name
+    match = VEHICLEX_NAME.fullmatch(name)
+    if not match:
+        raise ValueError(f"not a VehicleX id_cam_num filename: {name}")
+    return VehicleXRef(
+        image_id=name,
+        vehicle_id=match.group("vehicle"),
+        camera_id=match.group("camera"),
+        sequence=int(match.group("sequence")),
+    )
+
+
+def l2_normalise(embeddings: NDArray[np.floating]) -> NDArray[np.float32]:
+    matrix = np.asarray(embeddings, dtype=np.float32)
+    if matrix.ndim != 2:
+        raise ValueError("vehicle embeddings must be a 2D matrix")
+    if not np.isfinite(matrix).all():
+        raise ValueError("vehicle embeddings must contain only finite values")
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    if np.any(norms == 0):
+        raise ValueError("zero-length vehicle embeddings cannot be normalised")
+    return matrix / norms
+
+
+def validate_embedding_artifacts(
+    ids: list[str], embeddings: NDArray[np.floating], *, tolerance: float = 2e-3
+) -> NDArray[np.float32]:
+    matrix = np.asarray(embeddings)
+    if matrix.ndim != 2 or matrix.shape[1] != EMBEDDING_DIM:
+        raise ValueError(f"expected embedding shape [N, {EMBEDDING_DIM}], got {matrix.shape}")
+    if matrix.shape[0] != len(ids):
+        raise ValueError("embedding rows and id count differ")
+    if len(ids) != len(set(ids)):
+        raise ValueError("vehicle embedding ids must be unique")
+    if not all(isinstance(item, str) and item.strip() for item in ids):
+        raise ValueError("vehicle embedding ids must be non-empty strings")
+    if not np.isfinite(matrix).all():
+        raise ValueError("vehicle embeddings must contain only finite values")
+    norms = np.linalg.norm(matrix.astype(np.float32), axis=1)
+    if not np.allclose(norms, 1.0, atol=tolerance, rtol=0):
+        raise ValueError("vehicle embeddings must be L2-normalised")
+    return matrix.astype(np.float32, copy=False)
+
+
+def write_embedding_artifacts(
+    output_dir: str | Path,
+    ids: list[str],
+    embeddings: NDArray[np.floating],
+    *,
+    stem: str = "07_vehicle",
+) -> tuple[Path, Path]:
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    array_path = output / f"{stem}_embed.npy"
+    ids_path = output / f"{stem}_ids.json"
+    existing = [path for path in (array_path, ids_path) if path.exists()]
+    if existing:
+        raise FileExistsError(f"append-only embedding artifact exists: {existing[0]}")
+
+    matrix = validate_embedding_artifacts(ids, embeddings).astype(np.float16)
+    validate_embedding_artifacts(ids, matrix)
+    with array_path.open("xb") as handle:
+        np.save(handle, matrix, allow_pickle=False)
+    with ids_path.open("x", encoding="utf-8") as handle:
+        json.dump(ids, handle, ensure_ascii=False, separators=(",", ":"))
+        handle.write("\n")
+    return array_path, ids_path
+
+
+def load_embedding_artifacts(
+    array_path: str | Path, ids_path: str | Path
+) -> tuple[list[str], NDArray[np.float32]]:
+    ids = json.loads(Path(ids_path).read_text(encoding="utf-8"))
+    if not isinstance(ids, list):
+        raise TypeError("vehicle id artifact must be a JSON list")
+    matrix = np.load(Path(array_path), allow_pickle=False)
+    return ids, validate_embedding_artifacts(ids, matrix)
