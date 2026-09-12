@@ -1,0 +1,52 @@
+version: 1
+updated: 2026-09-12
+datasets:
+  - id: caviar
+    purpose: temporal covert-network topology
+    access: public
+    status: pending_download
+    licence: verify-before-redistribution
+    expected_size_mb: 5
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks
+    sha256: Unknown
+  - id: noordin_top
+    purpose: multi-layer covert-network topology
+    access: public
+    status: pending_download
+    licence: verify-before-redistribution
+    expected_size_mb: 5
+    url: https://sites.google.com/site/ucinetsoftware/datasets/covert-networks
+    sha256: Unknown
+  - id: veri_776
+    purpose: vehicle re-identification benchmark
+    access: request_gated
+    status: request_not_confirmed
+    licence: research-only-request
+    expected_size_mb: 953
+    url: https://github.com/JDAI-CV/VeRidataset
+    sha256: Unknown
+  - id: saml_d
+    purpose: transaction typology calibration
+    access: kaggle_terms_required
+    status: pending_access
+    licence: verify-kaggle-terms
+    expected_size_mb: 930
+    url: https://www.kaggle.com/datasets/berkanoztas/synthetic-transaction-monitoring-dataset-aml
+    sha256: Unknown
+  - id: card_ai
+    purpose: call-detail-record timing distributions
+    access: public
+    status: pending_verification
+    licence: verify-before-use
+    expected_size_mb: Unknown
+    url: Unknown
+    sha256: Unknown
+  - id: telecom_italia_milan
+    purpose: cell-tower load calibration only
+    access: public
+    status: pending_download
+    licence: open-data-verify-at-source
+    expected_size_mb: 500
+    url: https://dataverse.harvard.edu/dataverse/bigdatachallenge
+    sha256: Unknown
+

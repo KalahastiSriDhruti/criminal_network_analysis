@@ -1,0 +1,20 @@
+{"crime_type":"theft","fir_id":"FIR-2026-0001","ipc_sections":["BNS 303"],"mo_embedding_ref":"07_mo_embed.npy#0"}
+{"crime_type":"burglary","fir_id":"FIR-2026-0002","ipc_sections":["BNS 305","BNS 331"],"mo_embedding_ref":"07_mo_embed.npy#1"}
+{"crime_type":"robbery","fir_id":"FIR-2026-0003","ipc_sections":["BNS 309"],"mo_embedding_ref":"07_mo_embed.npy#2"}
+{"crime_type":"ndps","fir_id":"FIR-2026-0004","ipc_sections":["NDPS 20(b)(ii)"],"mo_embedding_ref":"07_mo_embed.npy#3"}
+{"crime_type":"cheating","fir_id":"FIR-2026-0005","ipc_sections":["BNS 318"],"mo_embedding_ref":"07_mo_embed.npy#4"}
+{"crime_type":"extortion","fir_id":"FIR-2026-0006","ipc_sections":["BNS 308"],"mo_embedding_ref":"07_mo_embed.npy#5"}
+{"crime_type":"vehicle_theft","fir_id":"FIR-2026-0007","ipc_sections":["BNS 303"],"mo_embedding_ref":"07_mo_embed.npy#6"}
+{"crime_type":"hurt","fir_id":"FIR-2026-0008","ipc_sections":["BNS 115"],"mo_embedding_ref":"07_mo_embed.npy#7"}
+{"crime_type":"theft","fir_id":"FIR-2026-0009","ipc_sections":["BNS 303"],"mo_embedding_ref":"07_mo_embed.npy#8"}
+{"crime_type":"burglary","fir_id":"FIR-2026-0010","ipc_sections":["BNS 305","BNS 331"],"mo_embedding_ref":"07_mo_embed.npy#9"}
+{"crime_type":"robbery","fir_id":"FIR-2026-0011","ipc_sections":["BNS 309"],"mo_embedding_ref":"07_mo_embed.npy#10"}
+{"crime_type":"ndps","fir_id":"FIR-2026-0012","ipc_sections":["NDPS 20(b)(ii)"],"mo_embedding_ref":"07_mo_embed.npy#11"}
+{"crime_type":"cheating","fir_id":"FIR-2026-0013","ipc_sections":["BNS 318"],"mo_embedding_ref":"07_mo_embed.npy#12"}
+{"crime_type":"extortion","fir_id":"FIR-2026-0014","ipc_sections":["BNS 308"],"mo_embedding_ref":"07_mo_embed.npy#13"}
+{"crime_type":"vehicle_theft","fir_id":"FIR-2026-0015","ipc_sections":["BNS 303"],"mo_embedding_ref":"07_mo_embed.npy#14"}
+{"crime_type":"hurt","fir_id":"FIR-2026-0016","ipc_sections":["BNS 115"],"mo_embedding_ref":"07_mo_embed.npy#15"}
+{"crime_type":"theft","fir_id":"FIR-2026-0017","ipc_sections":["BNS 303"],"mo_embedding_ref":"07_mo_embed.npy#16"}
+{"crime_type":"burglary","fir_id":"FIR-2026-0018","ipc_sections":["BNS 305","BNS 331"],"mo_embedding_ref":"07_mo_embed.npy#17"}
+{"crime_type":"robbery","fir_id":"FIR-2026-0019","ipc_sections":["BNS 309"],"mo_embedding_ref":"07_mo_embed.npy#18"}
+{"crime_type":"ndps","fir_id":"FIR-2026-0020","ipc_sections":["NDPS 20(b)(ii)"],"mo_embedding_ref":"07_mo_embed.npy#19"}

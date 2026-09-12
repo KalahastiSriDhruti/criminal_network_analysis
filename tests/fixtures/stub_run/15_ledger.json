@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-08-01T00:00:00Z",
+  "metrics": [
+    {
+      "achieved": 0.87,
+      "metric": "b3_f1",
+      "passed": true,
+      "reason": "Unknown",
+      "stage": "entity_resolution",
+      "target": 0.85
+    },
+    {
+      "achieved": 0.7,
+      "metric": "recall_at_10",
+      "passed": true,
+      "reason": "Unknown",
+      "stage": "key_player",
+      "target": 0.7
+    }
+  ],
+  "run_id": "2026-09-12_r01_syn"
+}

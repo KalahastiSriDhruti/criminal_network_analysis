@@ -1,0 +1,1978 @@
+<title>Project Sutra Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ============ tokens: light is the base set ============ */
+:root{
+  --ground:#EBEDF2; --paper:#F6F7FB; --panel:#FFFFFF;
+  --ink:#13161F; --ink2:#4C5265; --ink3:#787F93;
+  --rule:#C6CAD6; --rule2:#DCDFE8;
+  --accent:#26347A; --accent2:#4457B5; --wash:#DFE3F5;
+  --ochre:#8E6210; --ochreWash:#F0E5CB;
+  --flag:#912620; --flagWash:#F6DEDB;
+  --verify:#1A5C40; --verifyWash:#D8EAE1;
+  --shadow:0 1px 0 rgba(19,22,31,.04), 0 10px 26px -20px rgba(19,22,31,.45);
+  --measure:68ch;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F111A; --paper:#161926; --panel:#1B1F2D;
+    --ink:#E7E9F1; --ink2:#A4ABC0; --ink3:#767E96;
+    --rule:#2D3344; --rule2:#232839;
+    --accent:#94A3ED; --accent2:#B6C0F6; --wash:#1D2341;
+    --ochre:#DBA64F; --ochreWash:#2C2415;
+    --flag:#E78B81; --flagWash:#34201E;
+    --verify:#6AC89B; --verifyWash:#142C21;
+    --shadow:0 1px 0 rgba(0,0,0,.35), 0 12px 32px -22px rgba(0,0,0,.95);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F111A; --paper:#161926; --panel:#1B1F2D;
+  --ink:#E7E9F1; --ink2:#A4ABC0; --ink3:#767E96;
+  --rule:#2D3344; --rule2:#232839;
+  --accent:#94A3ED; --accent2:#B6C0F6; --wash:#1D2341;
+  --ochre:#DBA64F; --ochreWash:#2C2415;
+  --flag:#E78B81; --flagWash:#34201E;
+  --verify:#6AC89B; --verifyWash:#142C21;
+  --shadow:0 1px 0 rgba(0,0,0,.35), 0 12px 32px -22px rgba(0,0,0,.95);
+}
+/* ============ base ============ */
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);
+  font-size:15px;line-height:1.62;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+/* ============ shell ============ */
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:0;max-width:1360px;margin:0 auto}
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  padding:26px 18px 40px;border-right:1px solid var(--rule2);background:var(--ground)}
+.rail .brand{font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:-.01em;
+  text-transform:uppercase;color:var(--ink)}
+.rail .brandsub{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);letter-spacing:.06em;margin-top:2px}
+.rail nav{margin-top:22px;display:flex;flex-direction:column;gap:20px}
+.rail h6{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink3);margin:0 0 7px}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.rail a{display:flex;gap:9px;padding:3px 6px;border:0;border-radius:3px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.rail a:hover{background:var(--paper);color:var(--ink)}
+.rail a.on{background:var(--wash);color:var(--accent);font-weight:600}
+.rail a i{font-family:var(--f-mono);font-style:normal;font-size:10.5px;color:var(--ink3);min-width:20px}
+.rail a.on i{color:var(--accent)}
+main{padding:0 clamp(20px,4vw,58px) 120px;min-width:0}
+section{padding-top:52px;scroll-margin-top:24px}
+.prose{max-width:var(--measure)}
+/* ============ masthead ============ */
+.masthead{padding:46px 0 26px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ochre);display:flex;flex-wrap:wrap;gap:12px}
+.eyebrow span::after{content:" ·";color:var(--rule)}
+.eyebrow span:last-child::after{content:""}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5.2vw,58px);line-height:.98;
+  letter-spacing:-.028em;margin:14px 0 0;text-wrap:balance;max-width:22ch}
+.dek{font-size:17px;color:var(--ink2);max-width:60ch;margin:16px 0 0}
+.dek b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin-top:30px;
+  border-top:1px solid var(--rule2)}
+.facts div{padding:12px 16px 12px 0;border-right:1px solid var(--rule2)}
+.facts div:last-child{border-right:0}
+.facts dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3)}
+.facts dd{margin:3px 0 0;font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums}
+.facts dd small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--ink2);display:block;letter-spacing:0}
+</style>
+<style>
+/* ============ headings ============ */
+.shead{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);padding-bottom:9px}
+.shead .num{font-family:var(--f-mono);font-size:11px;color:var(--ochre);letter-spacing:.1em;padding-top:4px}
+h2{font-family:var(--f-display);font-weight:700;font-size:clamp(23px,2.6vw,31px);letter-spacing:-.022em;
+  margin:0;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:-.012em;margin:34px 0 8px}
+h4{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink3);margin:26px 0 8px}
+p{margin:0 0 13px}
+ul,ol{margin:0 0 13px;padding-left:1.25em}
+li{margin-bottom:5px}
+li::marker{color:var(--ink3)}
+strong{font-weight:600}
+code{font-family:var(--f-mono);font-size:.875em;background:var(--paper);border:1px solid var(--rule2);
+  padding:.06em .34em;border-radius:3px;white-space:nowrap}
+/* ============ tables ============ */
+.tw{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--rule2);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);
+  text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:bottom}
+td{padding:9px 12px;border-bottom:1px solid var(--rule2);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:12px}
+td.m{font-family:var(--f-mono);font-size:11.5px;line-height:1.45}
+td.w{min-width:230px}
+tbody tr:hover{background:var(--paper)}
+/* ============ chips ============ */
+.chip{display:inline-block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 6px;border-radius:3px;white-space:nowrap;font-weight:500}
+.chip.a{background:var(--wash);color:var(--accent)}
+.chip.o{background:var(--ochreWash);color:var(--ochre)}
+.chip.f{background:var(--flagWash);color:var(--flag)}
+.chip.v{background:var(--verifyWash);color:var(--verify)}
+.chip.g{background:var(--paper);color:var(--ink3);border:1px solid var(--rule2)}
+/* ============ code ============ */
+.code{position:relative;margin:14px 0 20px;border:1px solid var(--rule);border-radius:5px;background:var(--paper);overflow:hidden}
+.code .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:6px 11px;border-bottom:1px solid var(--rule2);background:var(--panel)}
+.code .cap span{font-family:var(--f-mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.code button{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:transparent;border:1px solid var(--rule);color:var(--ink2);border-radius:3px;padding:2px 7px;cursor:pointer}
+.code button:hover{border-color:var(--accent);color:var(--accent)}
+.code pre{margin:0;padding:12px 13px;overflow-x:auto;font-family:var(--f-mono);font-size:12px;line-height:1.62;color:var(--ink)}
+.code pre b{font-weight:400;color:var(--ink3)}
+.code pre u{text-decoration:none;color:var(--accent)}
+</style>
+<style>
+/* ============ note blocks ============ */
+.note{border-left:3px solid var(--ochre);background:var(--ochreWash);padding:12px 15px;margin:16px 0 20px;border-radius:0 4px 4px 0}
+.note.f{border-left-color:var(--flag);background:var(--flagWash)}
+.note.a{border-left-color:var(--accent);background:var(--wash)}
+.note.v{border-left-color:var(--verify);background:var(--verifyWash)}
+.note p:last-child{margin-bottom:0}
+.note h5{font-family:var(--f-mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin:0 0 6px;color:var(--ink2)}
+/* ============ pipeline schematic ============ */
+.pipe{position:relative;margin:22px 0 8px;padding-left:0}
+.pipe::before{content:"";position:absolute;left:105px;top:26px;bottom:26px;width:2px;background:var(--rule)}
+.tier{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr) 168px;gap:20px;
+  align-items:start;padding:9px 0}
+.tier .tcode{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;color:var(--ink3);text-align:right;
+  padding-top:12px;position:relative;z-index:1}
+.tier .tcode::after{content:"";position:absolute;right:-20px;top:19px;width:20px;height:2px;background:var(--rule)}
+.tier .tcode:empty::after{display:none}
+.tbox{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:10px 13px;position:relative;z-index:1}
+.tbox .tt{font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:-.01em}
+.tbox .td{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.tier .out{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);padding-top:11px;line-height:1.75;word-break:break-all}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;padding-top:14px}
+.lanes::before{content:"";position:absolute;left:16%;right:16%;top:0;height:2px;background:var(--rule)}
+.lanes>div{position:relative}
+.lanes>div::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:14px;background:var(--rule)}
+.lane{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:9px 11px}
+.lane .lt{font-family:var(--f-mono);font-size:11.5px;font-weight:500;color:var(--accent)}
+.lane .ld{font-size:11.5px;color:var(--ink2);margin-top:3px;line-height:1.45}
+.tierlab{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3);
+  grid-column:2;margin-top:2px}
+/* ============ phase cards ============ */
+.phase{border:1px solid var(--rule);border-radius:6px;background:var(--panel);margin:0 0 16px;overflow:hidden}
+.phase>header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 15px;
+  border-bottom:1px solid var(--rule2);background:var(--paper)}
+.phase>header .pid{font-family:var(--f-mono);font-size:11px;color:var(--ochre);letter-spacing:.08em}
+.phase>header h3{margin:0;font-size:16px;flex:1 1 auto;min-width:180px}
+.pbody{padding:14px 15px 4px}
+.pbody ol{padding-left:1.4em}
+.pbody>ol>li{margin-bottom:9px}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;border-top:1px solid var(--rule2)}
+.io div{padding:10px 15px;border-right:1px solid var(--rule2)}
+.io div:last-child{border-right:0}
+.io dt{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.io dd{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;color:var(--ink2);word-break:break-word}
+.gate{display:flex;gap:10px;align-items:flex-start;padding:10px 15px;border-top:1px solid var(--rule2);
+  background:var(--verifyWash)}
+.gate b{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--verify);
+  padding-top:2px;white-space:nowrap}
+.gate span{font-size:12.5px;color:var(--ink)}
+</style>
+<style>
+/* ============ gantt ============ */
+.gantt{overflow-x:auto;margin:18px 0 22px;border:1px solid var(--rule2);border-radius:5px;background:var(--panel)}
+.gantt table{min-width:760px;font-size:12px}
+.gantt th.d{font-family:var(--f-mono);font-size:9.5px;text-align:center;padding:7px 0;width:4.4%;letter-spacing:0}
+.gantt td.lab{white-space:nowrap;font-family:var(--f-mono);font-size:11px;padding-right:14px}
+.gantt td.c{padding:0;border-left:1px solid var(--rule2);height:26px}
+.gantt td.c.on{background:var(--accent);opacity:.82}
+.gantt td.c.on.soft{background:var(--wash);opacity:1}
+.gantt td.c.gatecell{background:var(--ochre);opacity:.9}
+/* ============ calendar ============ */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:18px 0 22px}
+.cal .h{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+  text-align:center;padding-bottom:2px}
+.cal .day{border:1px solid var(--rule2);border-radius:4px;background:var(--panel);padding:6px 7px;min-height:82px}
+.cal .day.off{background:transparent;border-style:dashed;opacity:.55}
+.cal .day.mark{border-color:var(--ochre);box-shadow:inset 0 2px 0 var(--ochre)}
+.cal .day.ship{border-color:var(--flag);box-shadow:inset 0 2px 0 var(--flag)}
+.cal .dn{font-family:var(--f-mono);font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.cal .dt{font-size:11px;line-height:1.4;margin-top:4px;color:var(--ink)}
+.cal .dt em{font-style:normal;color:var(--ink3);display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.06em}
+/* ============ misc layout ============ */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0 20px}
+.kv{border:1px solid var(--rule2);border-radius:5px;background:var(--panel);padding:13px 15px}
+.kv h5{font-family:var(--f-display);font-weight:700;font-size:14px;margin:0 0 6px}
+.kv p{font-size:12.5px;color:var(--ink2);margin:0 0 8px}
+.kv p:last-child{margin-bottom:0}
+.tree{font-family:var(--f-mono);font-size:11.5px;line-height:1.65;white-space:pre;overflow-x:auto;
+  border:1px solid var(--rule2);border-radius:5px;background:var(--paper);padding:14px;margin:14px 0 20px}
+.tree u{text-decoration:none;color:var(--accent);font-weight:500}
+.tree b{font-weight:400;color:var(--ink3)}
+.sev{display:inline-block;width:3px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:7px}
+.sev.hi{background:var(--flag)} .sev.md{background:var(--ochre)} .sev.lo{background:var(--ink3)}
+footer{margin-top:70px;padding-top:20px;border-top:2px solid var(--ink);font-size:12.5px;color:var(--ink2)}
+footer b{color:var(--ink)}
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:20px}
+  .rail nav{flex-direction:row;flex-wrap:wrap;gap:24px}
+  .tier{grid-template-columns:64px minmax(0,1fr);gap:14px}
+  .tier .out{grid-column:2;padding-top:4px}
+  .tier .tcode::after{right:-14px;width:14px}
+  .pipe::before{left:70px}
+  .cal{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cal .h{display:none}
+}
+</style>
+<div class="shell">
+<aside class="rail">
+  <div class="brand">Sutra</div>
+  <div class="brandsub">BUILD PLAN · REV A</div>
+  <nav>
+    <div>
+      <h6>Orient</h6>
+      <ol>
+        <li><a href="#orders"><i>00</i>Standing orders</a></li>
+        <li><a href="#corrections"><i>01</i>Five corrections</a></li>
+        <li><a href="#world"><i>02</i>The ground-truth world</a></li>
+        <li><a href="#arch"><i>03</i>Three-tier architecture</a></li>
+        <li><a href="#roles"><i>04</i>Workstreams</a></li>
+      </ol>
+    </div>
+    <div>
+      <h6>Build</h6>
+      <ol>
+        <li><a href="#repo"><i>05</i>Repo layout</a></li>
+        <li><a href="#contract"><i>06</i>Artifact contract</a></li>
+        <li><a href="#setup"><i>07</i>Day-0 setup</a></li>
+        <li><a href="#data"><i>08</i>Dataset register</a></li>
+        <li><a href="#phases"><i>09</i>Phases P0–P8</a></li>
+      </ol>
+    </div>
+    <div>
+      <h6>Spec</h6>
+      <ol>
+        <li><a href="#colab"><i>10</i>Colab rules</a></li>
+        <li><a href="#graphdb"><i>11</i>Graph database</a></li>
+        <li><a href="#analytics"><i>12</i>Analytics &amp; risk</a></li>
+        <li><a href="#evidence"><i>13</i>Evidence layer</a></li>
+        <li><a href="#api"><i>14</i>Backend API</a></li>
+        <li><a href="#ui"><i>15</i>Investigator UI</a></li>
+      </ol>
+    </div>
+    <div>
+      <h6>Ship</h6>
+      <ol>
+        <li><a href="#demo"><i>16</i>Demo script</a></li>
+        <li><a href="#risks"><i>17</i>Risk register</a></li>
+        <li><a href="#ethics"><i>18</i>Ethics &amp; law</a></li>
+        <li><a href="#calendar"><i>19</i>Calendar</a></li>
+        <li><a href="#done"><i>20</i>Definition of done</a></li>
+      </ol>
+    </div>
+  </nav>
+</aside>
+<main>
+<header class="masthead">
+  <div class="eyebrow"><span>SIH 2026 · Software</span><span>AI-Powered Criminal Network Analysis</span><span>Rev A · 02 Sep 2026</span></div>
+  <h1>Project Sutra</h1>
+  <p class="dek">An 18-day execution plan for six people building an explainable criminal-network
+  intelligence platform. Every model runs on <b>free Colab and Kaggle GPUs</b>; the demo runs
+  <b>entirely offline on one laptop</b>. Colab is a build-time dependency, never a runtime one.</p>
+  <dl class="facts">
+    <div><dt>Submission gate</dt><dd>20 Sep<small>18 days from today</small></dd></div>
+    <div><dt>Team</dt><dd>6<small>six workstreams, A–F</small></dd></div>
+    <div><dt>GPU budget</dt><dd>0<small>Colab + Kaggle free tiers</small></dd></div>
+    <div><dt>Drive footprint</dt><dd>&lt;2 GB<small>of the free 15 GB</small></dd></div>
+    <div><dt>Real police data</dt><dd>None<small>synthetic + public benchmarks</small></dd></div>
+  </dl>
+</header>
+
+<section id="orders">
+  <div class="shead"><span class="num">00</span><h2>Standing orders</h2></div>
+  <div class="prose">
+    <p>The problem statement lists six non-negotiable design principles. Principles that live only in a
+    document get violated by week two. Each one below is paired with the <em>mechanism</em> that enforces it in
+    code, and each mechanism is a test that runs in CI. Write these tests on Day 0, before any model code.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Standing order</th><th class="w">Enforced by</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td><b>"Potential Suspect", never "criminal"</b><br><span style="color:var(--ink2);font-size:12px">No output may assert guilt.</span></td>
+            <td class="m">Single <code>Label</code> enum in <code>schema/enums.py</code>. All UI strings live in one <code>strings.ts</code>.</td>
+            <td class="m">test_no_forbidden_terms — greps <code>src/</code> + <code>frontend/src/</code> for criminal / guilty / offender in any user-facing string.</td></tr>
+        <tr><td><b>Every flag carries an Evidence Layer</b></td>
+            <td class="m">Pydantic: <code>RiskAssessment</code> requires <code>evidence: list[EvidenceItem]</code> with <code>min_length=2</code>. Score cannot serialise without it.</td>
+            <td class="m">test_no_naked_score — asserts ValidationError when evidence is empty.</td></tr>
+        <tr><td><b>Missing data is <code>"Unknown"</code></b></td>
+            <td class="m">Sentinel <code>UNKNOWN = "Unknown"</code>. <code>None</code> and <code>""</code> forbidden in every output model.</td>
+            <td class="m">test_no_nulls_in_outputs — walks every artifact file, fails on null / NaN / empty string.</td></tr>
+        <tr><td><b>Never fabricate an identifier</b></td>
+            <td class="m"><code>faker</code> and <code>crimenet.synth</code> are import-banned from <code>nlp/</code>, <code>vision/</code>, <code>resolve/</code>, <code>api/</code>. Generation happens only in the world builder.</td>
+            <td class="m">test_import_firewall — walks the AST of the inference packages, fails on any synth import.</td></tr>
+        <tr><td><b>Resolve entities, don't duplicate them</b></td>
+            <td class="m">Entity resolution is a graded stage with a published score, not best-effort matching.</td>
+            <td class="m">test_er_quality — B³ F1 on the ground-truth world must be ≥ 0.85 or the build fails.</td></tr>
+        <tr><td><b>Investigator in the loop</b></td>
+            <td class="m">No score triggers an action. Every merge above the auto threshold is still written to the review queue.</td>
+            <td class="m">test_no_autonomous_action — no code path from risk score to any state change.</td></tr>
+        <tr><td><b>No protected attributes in the risk model</b><br><span style="color:var(--ink2);font-size:12px">Ours, not the PS's — add it anyway.</span></td>
+            <td class="m">Risk features come from an explicit allowlist. Name, religion, caste, region, surname are not in it.</td>
+            <td class="m">test_risk_feature_allowlist — the model's feature vector must equal the allowlist exactly.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note a">
+    <h5>Why this is section 00</h5>
+    <p>Judges for a law-enforcement problem statement will probe exactly one thing: can this tool
+    hurt an innocent person? "We wrote tests that make it structurally impossible to ship a flag without
+    evidence" is a better answer than any amount of model accuracy, and it takes an afternoon.</p>
+  </div>
+</section>
+<section id="corrections">
+  <div class="shead"><span class="num">01</span><h2>Five corrections before you start</h2></div>
+  <div class="prose">
+    <p>The solution design is sound. Five things in it do not survive contact with the actual models and
+    datasets, and each one costs days if discovered in week two. Fix the plan now.</p>
+  </div>
+  <div class="grid2">
+    <div class="kv">
+      <h5>1 · InLegalNER cannot extract vehicles or phone numbers</h5>
+      <p>It has exactly 14 entity types — <code>COURT</code>, <code>PETITIONER</code>, <code>RESPONDENT</code>,
+      <code>JUDGE</code>, <code>LAWYER</code>, <code>DATE</code>, <code>ORG</code>, <code>GPE</code>,
+      <code>STATUTE</code>, <code>PROVISION</code>, <code>PRECEDENT</code>, <code>CASE_NUMBER</code>,
+      <code>WITNESS</code>, <code>OTHER_PERSON</code>. No vehicle, no phone, no amount, no weapon. It was
+      trained on court judgments, not FIRs.</p>
+      <p><b>Fix:</b> three-layer extraction. InLegalNER for persons / orgs / places / statutes / dates, a
+      deterministic rule layer for phone numbers, plates, ₹ amounts and IPC-BNS sections, and a token
+      classifier fine-tuned from InLegalBERT for the FIR-specific types. See <a href="#phases">P2</a>.</p>
+    </div>
+    <div class="kv">
+      <h5>2 · There is no public corpus of Indian FIRs</h5>
+      <p>There will not be one by 20 September. Court judgments are public; FIRs are not, and scraping
+      real ones would put real names into your repo.</p>
+      <p><b>Fix:</b> invert the problem. Build a ground-truth world first, then <em>render</em> FIR narratives
+      from it. Rendering gives you gold entity spans and gold relations for free, which is what makes the
+      fine-tune and every accuracy number in <a href="#world">§02</a> possible.</p>
+    </div>
+    <div class="kv">
+      <h5>3 · The Mexican cartel dataset is not in that repository</h5>
+      <p>The Manchester / UCINET covert-networks collection has 47 datasets. CAVIAR, Noordin Top,
+      9/11 Hijackers and London Gang are all there. Mexican cartels are not.</p>
+      <p><b>Fix:</b> substitute <code>Ndrangheta Mafia 2</code>, <code>Montreal Street Gangs</code>,
+      <code>Cocaine Dealing (Natarajan)</code> and <code>Italian Gangs</code> from the same collection.
+      Same role in the plan, zero acquisition risk, and Ndrangheta is a genuinely multi-relational set.</p>
+    </div>
+    <div class="kv">
+      <h5>4 · All three vehicle Re-ID datasets are request-gated</h5>
+      <p>VeRi-776 needs an email to the authors at BUPT. VERI-Wild and VehicleID need signed agreements.
+      Turnaround is days to never. VERI-Wild is also roughly 250 GB, which is 16× your entire free Drive.</p>
+      <p><b>Fix:</b> send the VeRi-776 request on <b>Day 0, before anything else</b>. Build the vision
+      workstream against a zero-training baseline (DINOv2 embeddings + cosine) that works on any car
+      images, so P3 is never blocked. Drop VERI-Wild from the plan entirely.</p>
+    </div>
+    <div class="kv">
+      <h5>5 · ROC-AUC on SAML-D is a trap</h5>
+      <p>SAML-D is 9,504,852 transactions with 0.1039% labelled suspicious. At that imbalance a model can
+      score 0.99 ROC-AUC and be useless. Public repos reporting 1.00 on this dataset have leakage.</p>
+      <p><b>Fix:</b> report <b>PR-AUC</b> and precision at a fixed alert budget ("of the top 500 alerts we
+      raise, N are true"). That is the number a compliance officer actually lives with, and saying so out
+      loud is a differentiator.</p>
+    </div>
+    <div class="kv">
+      <h5>Bonus · Telecom Italia Milan is aggregated, not per-person</h5>
+      <p>It is grid-square activity counts, not call records — it cannot produce <code>CALLED</code> edges.
+      Use it for what it is good for: calibrating realistic tower-load base rates so your co-location lift
+      scores are not dominated by busy towers. Pull one week of one grid subset, not the 20 GB whole.</p>
+    </div>
+  </div>
+</section>
+<section id="world">
+  <div class="shead"><span class="num">02</span><h2>The ground-truth world</h2></div>
+  <div class="prose">
+    <p>This is the keystone of the whole project and the one idea nobody else in your bracket will have.
+    Read it twice.</p>
+    <p>Every team building this problem statement will pipe some data through some models into some graph and
+    show a pretty picture. None of them will be able to answer the question a jury asks at minute four:
+    <em>how do you know it's right?</em> You can, because you will know the answer before you start.</p>
+    <h3>How it works</h3>
+    <ol>
+      <li><b>Take the topology from a real network.</b> CAVIAR is a two-year wiretap investigation of a real
+      Montréal–Colombia hashish and cocaine ring — 110 actors, 11 two-month phases of real communication
+      data, published seizure outcomes. Noordin Top is 79 actors across friendship, financial, operational
+      and training layers. This is real criminal network structure, already public, already peer-reviewed.</li>
+      <li><b>Assign identities to the nodes.</b> Synthetic Indian names, phone numbers, addresses and
+      accounts from <code>Faker(en_IN)</code>. Node 42 in CAVIAR becomes a person with a name and a SIM.
+      Nothing about a real person survives this step — only the shape of the network does.</li>
+      <li><b>Render the surface artifacts.</b> From the hidden edges, generate what a police station would
+      actually hold: FIR narratives in Indian FIR register prose, CDR rows, bank transactions grafted onto
+      SAML-D typologies, tower pings, and camera sightings of vehicles. Deliberately lossy — misspell names,
+      drop digits, omit plates, use aliases, split one person across two records.</li>
+      <li><b>Hide the answer key.</b> The pipeline sees only the rendered artifacts. The true node identities,
+      true edges, and true key players go into <code>truth/</code>, which the inference packages are
+      import-banned from touching.</li>
+      <li><b>Score the recovery.</b> Every stage now has a number. That table below is your slide four.</li>
+    </ol>
+    <div class="note">
+      <h5>The one-line version, for the pitch</h5>
+      <p>"We rebuilt a real trafficking network as an Indian case file, shredded it across five data
+      formats the way a real investigation is shredded, and then measured how much of it our system puts
+      back together."</p>
+    </div>
+    <h3>Scale of the demo world</h3>
+    <p>Big enough to look real on screen, small enough that a full pipeline run finishes inside one free
+    Colab session. Do not go bigger; you gain nothing and lose your afternoon.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Object</th><th class="n">Count</th><th>Sourced from</th></tr></thead>
+      <tbody>
+        <tr><td>Persons</td><td class="n">1,400</td><td>110 CAVIAR + 79 Noordin + 19 Hijackers + ~1,200 background population</td></tr>
+        <tr><td>Phones</td><td class="n">1,900</td><td>1–3 SIMs per person, with 40 deliberate handset swaps</td></tr>
+        <tr><td>FIRs</td><td class="n">240</td><td>rendered narratives, 8 crime types, 120–400 words each</td></tr>
+        <tr><td>CDR rows</td><td class="n">212,000</td><td>CARD-AI generator, reweighted to the real CAVIAR phase structure</td></tr>
+        <tr><td>Transactions</td><td class="n">180,000</td><td>SAML-D slice, re-keyed onto our accounts, typologies preserved</td></tr>
+        <tr><td>Vehicles</td><td class="n">260</td><td>plates in real state formats; 55 with <code>plate_number = "Unknown"</code></td></tr>
+        <tr><td>Camera sightings</td><td class="n">4,800</td><td>18 cameras over 30 days, images drawn from the Re-ID gallery</td></tr>
+        <tr><td>Cell towers</td><td class="n">120</td><td>load profile calibrated on Telecom Italia Milan grid</td></tr>
+        <tr><td>Ground-truth key players</td><td class="n">22</td><td>hidden; the set the system must find</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>The evaluation ledger</h3>
+  <div class="prose"><p>One row per stage, one owner, one number. Fill it in as you go — an empty cell on
+  19 September is a section you cut from the pitch, not a section you bluff.</p></div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Stage</th><th>Metric</th><th>Evaluated against</th><th class="n">Target</th><th>WS</th></tr></thead>
+      <tbody>
+        <tr><td>NER, general entities</td><td class="m">micro-F1 over PERSON / ORG / GPE / DATE / STATUTE</td><td>200 held-out rendered FIRs</td><td class="n">≥ 0.78</td><td class="m">B</td></tr>
+        <tr><td>NER, rule layer</td><td class="m">F1 over PHONE / VEHICLE / AMOUNT / SECTION</td><td>same 200 FIRs</td><td class="n">≥ 0.92</td><td class="m">B</td></tr>
+        <tr><td>NER, fine-tuned</td><td class="m">micro-F1, all 9 types, InLegalBERT head</td><td>same 200 FIRs</td><td class="n">≥ 0.88</td><td class="m">B</td></tr>
+        <tr><td>Relation extraction</td><td class="m">macro-F1 over 6 relation classes</td><td>gold relations from the renderer</td><td class="n">≥ 0.80</td><td class="m">B</td></tr>
+        <tr><td>Entity resolution</td><td class="m">pairwise F1 / B³ F1 / cluster-count error</td><td>hidden identity map</td><td class="n">≥ 0.90 / ≥ 0.85</td><td class="m">D</td></tr>
+        <tr><td>Key-player identification</td><td class="m">recall@10 vs. the actors the real investigation targeted</td><td>CAVIAR published outcomes</td><td class="n">≥ 0.70</td><td class="m">D</td></tr>
+        <tr><td>Community detection</td><td class="m">NMI vs. known group membership</td><td>Noordin Top classifications</td><td class="n">≥ 0.55</td><td class="m">D</td></tr>
+        <tr><td>AML detection</td><td class="m">PR-AUC + precision@500 alerts</td><td>SAML-D held-out labels</td><td class="n">≥ 0.60</td><td class="m">D</td></tr>
+        <tr><td>Vehicle Re-ID</td><td class="m">mAP / CMC@1</td><td>VeRi-776 test split, or fallback gallery</td><td class="n">≥ 0.60 / ≥ 0.85</td><td class="m">C</td></tr>
+        <tr><td>Plate OCR</td><td class="m">exact-string accuracy on plates <em>it chose to read</em>, + abstention rate</td><td>rendered plates</td><td class="n">≥ 0.90</td><td class="m">C</td></tr>
+        <tr><td><b>End-to-end</b></td><td class="m"><b>recall@10 on hidden key players, from raw files only</b></td><td>ground-truth world</td><td class="n"><b>≥ 0.80</b></td><td class="m">D</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note v">
+    <h5>Abstention is a metric, not a failure</h5>
+    <p>Plate OCR is scored two ways on purpose: accuracy on plates it read, and how often it correctly
+    refused to read one. A system that says <code>"Unknown"</code> 20% of the time and is 95% right otherwise
+    is worth more to an investigator than one that is 80% right and never admits doubt. This is the
+    "never fabricate" standing order turned into a number you can put on a slide.</p>
+  </div>
+</section>
+<section id="arch">
+  <div class="shead"><span class="num">03</span><h2>Three-tier architecture</h2></div>
+  <div class="prose">
+    <p>Your diagram, made concrete. The important property is the one that isn't drawn: <b>each tier hands
+    the next one files, not live calls.</b> Nothing downstream ever imports a model or waits on a GPU. That
+    is what lets six people work in parallel on free compute, and it is what makes the demo survive a dead
+    conference-hall network.</p>
+  </div>
+
+  <div class="pipe">
+    <div class="tier">
+      <div class="tcode">T0 · local</div>
+      <div class="tbox"><div class="tt">Your laptop</div>
+        <div class="td">Write code, run tests, run the backend and UI. No GPU, no model training, ever.</div></div>
+      <div class="out">src/ · tests/ · frontend/</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T1 · git</div>
+      <div class="tbox"><div class="tt">GitHub — single source of truth</div>
+        <div class="td">One <code>main</code>, short-lived branches, PRs. Notebooks are stripped of outputs on
+        commit and carry an <em>Open in Colab</em> badge that opens them straight from the repo.</div></div>
+      <div class="out">github.com/&lt;org&gt;/sutra</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T2 · colab</div>
+      <div class="tbox"><div class="tt">Colab &amp; Kaggle — the model tier</div>
+        <div class="td">Cell 1 clones the repo and <code>pip install -e .</code>. Every notebook is under 20
+        lines: it imports from <code>crimenet</code> and calls one function. No algorithm ever lives in a
+        notebook.</div></div>
+      <div class="out">runs/&lt;run_id&gt;/manifest.json</div>
+    </div>
+    <div class="tier">
+      <div class="tierlab">three independent GPU jobs — three owners, three notebooks, no shared state</div>
+    </div>
+    <div class="tier">
+      <div class="tcode"></div>
+      <div class="lanes">
+        <div><div class="lane"><div class="lt">InLegalNER</div>
+          <div class="ld">spaCy RoBERTa over FIR text → 14 legal entity types, per-sentence mode.</div></div></div>
+        <div><div class="lane"><div class="lt">InLegalBERT</div>
+          <div class="ld">Fine-tuned twice: token head for FIR entities, pair head for relations. Plus CLS embeddings for resolution.</div></div></div>
+        <div><div class="lane"><div class="lt">Vehicle Re-ID</div>
+          <div class="ld">DINOv2 baseline → ArcFace head on VeRi-776. Plate detect + OCR with an abstention gate.</div></div></div>
+      </div>
+      <div class="out">02_ner_spans<br>03_fir_entities<br>07_vehicle_embed</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T3 · drive</div>
+      <div class="tbox"><div class="tt">Processed outputs on Drive</div>
+        <div class="td">Immutable, versioned run folders of JSONL and Parquet. Checkpointed every batch so a
+        12-hour timeout costs you minutes, not a day. Model weights go to a private Hugging Face repo, not here.</div></div>
+      <div class="out">MyDrive/sutra/runs/…</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T4 · local</div>
+      <div class="tbox"><div class="tt">FastAPI backend</div>
+        <div class="td">Reads a run folder, or the offline <code>demo_bundle.zip</code>. Runs entity
+        resolution, loads the graph, serves the API, keeps the audit log. Binds 127.0.0.1.</div></div>
+      <div class="out">POST /graph/load</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T5 · neo4j</div>
+      <div class="tbox"><div class="tt">Neo4j 5 Community + GDS</div>
+        <div class="td">The canonical multi-relational graph. Docker, one command. GDS Community has every
+        algorithm you need — Louvain, PageRank, betweenness, node2vec — capped at 4 cores, which at 1,400
+        nodes is irrelevant.</div></div>
+      <div class="out">bolt://localhost:7687</div>
+    </div>
+    <div class="tier">
+      <div class="tcode">T6 · ui</div>
+      <div class="tbox"><div class="tt">Investigator dashboard</div>
+        <div class="td">React + Vite + Cytoscape.js. Graph canvas, ranked Potential Suspects, Evidence Layer
+        with click-through to the raw record, Confidence Lens, time slider, resolution review queue.</div></div>
+      <div class="out">localhost:5173</div>
+    </div>
+  </div>
+
+  <div class="note f">
+    <h5>The rule that saves the demo</h5>
+    <p>On 20 September the laptop that demos this must be able to run the entire product with <b>Wi-Fi
+    switched off</b>. That means: Neo4j local, backend local, UI local, and one <code>demo_bundle.zip</code>
+    on disk holding a full run's artifacts plus a small quantised ONNX model for the live-paste trick.
+    Test this by literally turning off Wi-Fi on Day 14, not on Day 18.</p>
+  </div>
+</section>
+<section id="roles">
+  <div class="shead"><span class="num">04</span><h2>Six workstreams</h2></div>
+  <div class="prose">
+    <p>One owner per workstream, named on Day 0. The owner is not the only person who may touch those files —
+    they are the person who is asked why the artifact is late. Every workstream produces files other
+    workstreams consume, so the <a href="#contract">artifact contract</a> is frozen before any of them starts.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>WS</th><th>Owns</th><th class="w">Deliverables</th><th>Runs on</th><th>Hardest part</th></tr></thead>
+      <tbody>
+        <tr><td class="m"><b>A</b></td><td><b>Data &amp; World</b></td>
+          <td class="m">dataset register + download scripts, world generator, FIR renderer, hidden truth files, all gold labels</td>
+          <td class="m">CPU Colab / Kaggle</td><td>FIR prose that reads like a real register, not like a template</td></tr>
+        <tr><td class="m"><b>B</b></td><td><b>Legal NLP</b></td>
+          <td class="m">InLegalNER inference, rule extractor, InLegalBERT fine-tunes (entities + relations), crime-type classifier, context embeddings</td>
+          <td class="m">GPU Colab</td><td>Getting the fine-tune to beat rules on the types rules already handle</td></tr>
+        <tr><td class="m"><b>C</b></td><td><b>Vision</b></td>
+          <td class="m">Re-ID embeddings, camera-to-camera matching, plate detection + OCR with abstention, sighting records</td>
+          <td class="m">GPU Colab / Kaggle</td><td>Dataset access. Start the VeRi-776 request on Day 0.</td></tr>
+        <tr><td class="m"><b>D</b></td><td><b>Graph &amp; Analytics</b></td>
+          <td class="m">entity resolution, graph builder, centrality incl. key-player, communities, six anomaly detectors, risk model, evaluation ledger</td>
+          <td class="m">CPU local + Colab</td><td>Entity resolution. Budget more time than you think.</td></tr>
+        <tr><td class="m"><b>E</b></td><td><b>Backend &amp; Graph DB</b></td>
+          <td class="m">Neo4j schema + loader, FastAPI, evidence assembly, auth, audit log, export, demo bundle</td>
+          <td class="m">Local</td><td>Making the evidence endpoint fast enough to feel instant</td></tr>
+        <tr><td class="m"><b>F</b></td><td><b>Interface &amp; Narrative</b></td>
+          <td class="m">React dashboard, graph canvas, Evidence Layer view, Confidence Lens, time slider, review queue, deck, demo rehearsal</td>
+          <td class="m">Local</td><td>Graph legibility at 1,400 nodes without it looking like a hairball</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <h5>Integration owner, rotating daily</h5>
+    <p>One person per day, rotating, owns exactly one job: at 21:00 they pull <code>main</code>, run
+    <code>make verify</code> end to end, and post the evaluation ledger to the group. They fix nothing —
+    they only report what broke and who owns it. Teams lose hackathons to a three-day-old broken
+    <code>main</code> that everyone assumed someone else was watching.</p>
+  </div>
+</section>
+
+<section id="repo">
+  <div class="shead"><span class="num">05</span><h2>Repository layout</h2></div>
+  <div class="prose">
+    <p>One installable Python package plus one frontend. The shape matters for one reason: <b>notebooks import
+    from <code>src/</code></b>, so the same code runs on your laptop, in Colab, in Kaggle and in CI. Six people
+    copy-pasting cells between notebooks is the failure mode this layout exists to prevent.</p>
+  </div>
+  <div class="tree">sutra/
+├── <u>pyproject.toml</u>          <b># pip install -e ".[colab]" — the whole contract</b>
+├── Makefile                <b># setup · world · verify · graph · api · ui · bundle</b>
+├── .env.example            <b># NEO4J_URI, NEO4J_PASSWORD, SUTRA_RUN, API_TOKEN</b>
+├── manifests/
+│   └── <u>datasets.yaml</u>       <b># every dataset: url, size, licence, sha256, access state</b>
+├── notebooks/              <b># thin runners, ONE OWNER EACH, outputs stripped on commit</b>
+│   ├── A1_fetch_datasets.ipynb      A2_build_world.ipynb
+│   ├── B1_ner_batch.ipynb           B2_finetune_entities.ipynb
+│   ├── B3_finetune_relations.ipynb  B4_embed_context.ipynb
+│   ├── C1_reid_embed.ipynb          C2_plate_ocr.ipynb
+│   ├── D1_entity_resolution.ipynb   D2_graph_build.ipynb
+│   └── D3_analytics_risk.ipynb      D4_evidence_pack.ipynb
+├── src/crimenet/
+│   ├── <u>config.py</u>            <b># init_run(): run ids, manifest, Drive vs local paths</b>
+│   ├── schema/             <b># pydantic models — the artifact contract, in code</b>
+│   │   ├── nodes.py  edges.py  enums.py  artifacts.py
+│   ├── synth/              <b># IMPORT-BANNED from every module below this line</b>
+│   │   ├── world.py  fir_render.py  cdr.py  txn.py  cameras.py  truth.py
+│   ├── ingest/             <b># covert_loader.py cdr_loader.py txn_loader.py fir_loader.py</b>
+│   ├── nlp/                <b># ner.py rules.py relations.py crimetype.py embed.py</b>
+│   ├── vision/             <b># reid.py plate.py gallery.py</b>
+│   ├── resolve/            <b># blocking.py features.py model.py cluster.py provenance.py</b>
+│   ├── graph/              <b># build.py neo4j_loader.py cypher/*.cypher</b>
+│   ├── analytics/          <b># centrality.py keyplayer.py community.py anomaly.py temporal.py risk.py</b>
+│   ├── evidence/           <b># collect.py narrate.py templates.py</b>
+│   ├── api/                <b># main.py routes/ deps.py audit.py</b>
+│   └── eval/               <b># ledger.py — writes the metrics table, run by CI</b>
+├── truth/                  <b># hidden answer key. gitignored. never imported by src/ except eval/</b>
+├── frontend/               <b># React + Vite + TS + Cytoscape.js</b>
+└── tests/                  <b># standing-order tests first, then the rest</b>
+</div>
+  <div class="note a">
+    <h5>Two rules about notebooks, and they are not negotiable</h5>
+    <p><b>One owner per notebook.</b> Two people editing the same <code>.ipynb</code> produces a merge
+    conflict in minified JSON that nobody can resolve, and someone loses work. Filenames carry the
+    workstream letter so ownership is visible.</p>
+    <p><b>Install <code>nbstripout</code> as a pre-commit hook on Day 0.</b> Un-stripped notebook outputs
+    will add tens of megabytes of base64 images to your history and make every diff unreadable.</p>
+  </div>
+</section>
+<section id="contract">
+  <div class="shead"><span class="num">06</span><h2>The artifact contract</h2></div>
+  <div class="prose">
+    <p>Freeze this on <b>Day 1, before any model code</b>. It is the only reason six people can work at once:
+    WS-D can build entity resolution against a fake 20-row <code>03_fir_entities.jsonl</code> on Day 2 while
+    WS-B is still fighting spaCy, and neither has to wait. Every file is append-only, immutable once written,
+    and lives in one dated run folder.</p>
+    <p>Write the Pydantic models in <code>schema/artifacts.py</code> and have every stage validate on read
+    <em>and</em> on write. A stage that writes a bad row should fail in Colab, not four hours later in the graph loader.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>File</th><th>Written by</th><th class="w">Key fields</th><th class="n">Rows</th><th>Consumed by</th></tr></thead>
+      <tbody>
+        <tr><td class="m">manifest.json</td><td class="m">A</td><td class="m">run_id, git_sha, notebook, started_at, package_versions, params</td><td class="n">1</td><td class="m">everything</td></tr>
+        <tr><td class="m">01_fir_docs.jsonl</td><td class="m">A</td><td class="m">fir_id, station, date, text, crime_type_hint, ipc_sections_raw</td><td class="n">240</td><td class="m">B</td></tr>
+        <tr><td class="m">02_ner_spans.jsonl</td><td class="m">B</td><td class="m">fir_id, start, end, text, label, score, extractor ∈ {inlegalner, rule, finetuned}</td><td class="n">~9k</td><td class="m">B, D, E</td></tr>
+        <tr><td class="m">03_fir_entities.jsonl</td><td class="m">B</td><td class="m">mention_id, fir_id, type, surface, normalised, span, confidence, source_ref</td><td class="n">~7k</td><td class="m">D</td></tr>
+        <tr><td class="m">03b_fir_relations.jsonl</td><td class="m">B</td><td class="m">fir_id, head_mention, tail_mention, relation, confidence, evidence_span</td><td class="n">~2.4k</td><td class="m">D</td></tr>
+        <tr><td class="m">03c_fir_meta.jsonl</td><td class="m">B</td><td class="m">fir_id, crime_type, ipc_sections[], mo_embedding (768-d f16)</td><td class="n">240</td><td class="m">D, E</td></tr>
+        <tr><td class="m">04_cdr_calls.parquet</td><td class="m">A</td><td class="m">call_id, caller_msisdn, callee_msisdn, ts, duration_s, tower_id, imei</td><td class="n">212k</td><td class="m">D</td></tr>
+        <tr><td class="m">05_txn_edges.parquet</td><td class="m">A</td><td class="m">txn_id, src_account, dst_account, amount_inr, ts, channel, saml_typology, is_flagged</td><td class="n">180k</td><td class="m">D</td></tr>
+        <tr><td class="m">06_sightings.jsonl</td><td class="m">C</td><td class="m">sighting_id, camera_id, ts, crop_path, plate_read, plate_conf, plate_status</td><td class="n">4.8k</td><td class="m">D</td></tr>
+        <tr><td class="m">07_vehicle_embed.npy<br>07_vehicle_ids.json</td><td class="m">C</td><td class="m">float16 [N, 512] L2-normalised, aligned index → sighting_id</td><td class="n">4.8k</td><td class="m">D</td></tr>
+        <tr><td class="m">08_er_clusters.jsonl</td><td class="m">D</td><td class="m">canonical_id, member_refs[], merge_evidence[], confidence, review_state</td><td class="n">~1.6k</td><td class="m">D, E</td></tr>
+        <tr><td class="m">09_nodes.parquet</td><td class="m">D</td><td class="m">node_id, label, attrs (json), provenance, confidence</td><td class="n">~4.2k</td><td class="m">E</td></tr>
+        <tr><td class="m">10_edges.parquet</td><td class="m">D</td><td class="m">src, dst, type, ts, weight, attrs (json), source_refs[], confidence</td><td class="n">~410k</td><td class="m">E</td></tr>
+        <tr><td class="m">11_metrics.parquet</td><td class="m">D</td><td class="m">node_id, degree, betweenness, eigenvector, pagerank, kpp_neg, community, bridge</td><td class="n">~4.2k</td><td class="m">E</td></tr>
+        <tr><td class="m">12_anomalies.jsonl</td><td class="m">D</td><td class="m">anomaly_id, detector, subjects[], window, statistic, threshold, source_refs[]</td><td class="n">~900</td><td class="m">D, E</td></tr>
+        <tr><td class="m">13_risk.parquet</td><td class="m">D</td><td class="m">person_id, score, contributions (json: feature → points → source_refs), n_sources</td><td class="n">1.4k</td><td class="m">E</td></tr>
+        <tr><td class="m">14_evidence.jsonl</td><td class="m">D/E</td><td class="m">person_id, items[] (typed facts + source_ref + template_id), paths[], narrative</td><td class="n">~180</td><td class="m">E, F</td></tr>
+        <tr><td class="m">15_ledger.json</td><td class="m">D</td><td class="m">every metric in §02, with run_id and timestamp</td><td class="n">1</td><td class="m">F (the deck)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Three conventions that make this work</h4>
+  <div class="prose">
+    <ul>
+      <li><b><code>source_ref</code> is a string, everywhere, and it is mandatory.</b> Format
+      <code>&lt;file&gt;#&lt;record_id&gt;[:&lt;span&gt;]</code>, e.g. <code>01_fir_docs.jsonl#FIR-2026-0142:412-431</code>
+      or <code>04_cdr_calls.parquet#c-88213</code>. It is what makes the Evidence Layer clickable and what
+      makes the whole system auditable. A fact with no <code>source_ref</code> does not get written.</li>
+      <li><b><code>confidence</code> and <code>provenance</code> ride on every node and edge.</b>
+      <code>provenance ∈ {benchmark, extracted, inferred, unknown}</code>. This pair is what the
+      <a href="#ui">Confidence Lens</a> renders, and it costs nothing to carry from the start — but it is
+      miserable to retrofit on Day 15.</li>
+      <li><b>Run ids include initials:</b> <code>2026-09-07_r02_pk</code>. Two people writing the same run
+      folder from two Colab sessions will silently corrupt each other's output, and you will not notice for a day.</li>
+    </ul>
+  </div>
+</section>
+<section id="setup">
+  <div class="shead"><span class="num">07</span><h2>Day-0 setup</h2></div>
+  <div class="prose">
+    <p>Two hours, everyone in one room or one call, nobody leaves until every item is green on every machine.
+    A teammate who cannot run <code>make verify</code> on Day 0 will still not be able to run it on Day 9.</p>
+    <h4>Before anything else — the two things with a queue in front of them</h4>
+    <ol>
+      <li><b>Email the VeRi-776 request now.</b> To <code>xinchenliu@bupt.edu.cn</code> via the form
+      described at <a href="https://github.com/JDAI-CV/VeRidataset">JDAI-CV/VeRidataset</a>. Send full names,
+      institution, and a one-line research purpose. Reply time is unpredictable; everything else in P3 is
+      designed to work without it.</li>
+      <li><b>Create the Kaggle account and accept the API terms.</b> Two of your biggest datasets are
+      Kaggle-hosted and Kaggle notebooks are your second free GPU pool. Download <code>kaggle.json</code>
+      from your account page today.</li>
+    </ol>
+  </div>
+
+  <h3>1 · Repository and toolchain</h3>
+  <div class="code"><div class="cap"><span>local · once per machine</span><button type="button">copy</button></div><pre>gh repo create &lt;org&gt;/sutra --private --clone &amp;&amp; cd sutra
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -U pip
+pip install -e ".[dev]"          <b># installs crimenet in editable mode</b>
+pip install nbstripout pre-commit
+nbstripout --install              <b># strips notebook outputs on every commit</b>
+pre-commit install
+make verify                       <b># must pass on an empty repo: standing-order tests only</b></pre></div>
+
+  <h3>2 · Neo4j, one command</h3>
+  <div class="prose"><p>Docker Desktop, then this. GDS ships bundled with recent Neo4j server
+  distributions; the Community tier has every algorithm this project needs, limited to four cores.
+  Keep the password in <code>.env</code>, never in a commit.</p></div>
+  <div class="code"><div class="cap"><span>local · docker</span><button type="button">copy</button></div><pre>docker run -d --name sutra-neo4j \
+  -p 7474:7474 -p 7687:7687 \
+  -e NEO4J_AUTH=neo4j/$SUTRA_NEO4J_PW \
+  -e NEO4J_PLUGINS='["graph-data-science","apoc"]' \
+  -e NEO4J_dbms_security_procedures_unrestricted='gds.*,apoc.*' \
+  -e NEO4J_server_memory_heap_max__size=2G \
+  -v "$PWD/.neo4j/data:/data" \
+  -v "$PWD/.neo4j/import:/var/lib/neo4j/import" \
+  neo4j:5.26-community
+
+<b># verify: browser at http://localhost:7474, then</b>
+<b># RETURN gds.version(), apoc.version();</b></pre></div>
+
+  <h3>3 · Shared Drive folder</h3>
+  <div class="prose">
+    <p>One person creates <code>MyDrive/sutra/</code> and shares it with the other five as <b>Editor</b>.
+    Everyone else opens it under <em>Shared with me</em> and clicks <b>Add shortcut to Drive</b> — without the
+    shortcut, <code>drive.mount</code> will not see it and you will spend an hour confused.</p>
+  </div>
+  <div class="code"><div class="cap"><span>drive layout · create these empty folders now</span></div><pre>MyDrive/sutra/
+├── raw/          <b># only small, license-clear source files. NOT the image datasets.</b>
+├── runs/         <b># one immutable folder per pipeline run</b>
+├── bundles/      <b># demo_bundle.zip, built nightly from the best run</b>
+└── LATEST        <b># a one-line text file naming the current blessed run_id</b></pre></div>
+  <h3>4 · Colab secrets, and never a token in a cell</h3>
+  <div class="prose">
+    <p>In Colab, open the 🔑 <b>Secrets</b> panel in the left sidebar and add three secrets, each with
+    <em>Notebook access</em> enabled: <code>GH_TOKEN</code> (a fine-grained GitHub PAT, contents:read on this
+    repo only, 30-day expiry), <code>GH_ORG</code>, and <code>KAGGLE_JSON</code> (paste the file contents).
+    Every member does this once on their own account. A token pasted into a notebook cell gets committed,
+    and a committed PAT is a real incident even on a hackathon repo.</p>
+  </div>
+  <div class="code"><div class="cap"><span>cell 1 of every notebook · copy verbatim, change only the initials</span><button type="button">copy</button></div><pre><b># ─── Sutra Colab bootstrap ─────────────────────────────────────</b>
+import os, subprocess, pathlib
+from google.colab import drive, userdata
+drive.mount('/content/drive')
+
+TOKEN, ORG = userdata.get('GH_TOKEN'), userdata.get('GH_ORG')
+if not pathlib.Path('/content/sutra').exists():
+    subprocess.run(['git','clone','--depth','1',
+        f'https://x-access-token:{TOKEN}@github.com/{ORG}/sutra.git',
+        '/content/sutra'], check=True)
+os.chdir('/content/sutra')
+subprocess.run(['git','pull','--ff-only'], check=True)
+subprocess.run(['pip','install','-q','-e','.[colab]'], check=True)
+
+from crimenet.config import init_run
+RUN = init_run(drive_root='/content/drive/MyDrive/sutra',
+               initials=<u>'pk'</u>, notebook='B1_ner_batch')
+print(RUN.id, RUN.git_sha, RUN.dir)
+<b># ───────────────────────────────────────────────────────────────</b></pre></div>
+  <div class="prose"><p><code>init_run</code> resolves the run folder, records the git SHA and pinned
+  package versions into <code>manifest.json</code>, and refuses to start if the working tree is dirty. Every
+  number you report is then traceable to a commit — which is the difference between a result and an anecdote.</p></div>
+
+  <h3>5 · The Open-in-Colab loop</h3>
+  <div class="prose">
+    <p>This is the mechanism that makes the Git → Colab arrow in the architecture real. Put a badge on every
+    notebook row in the README. Clicking it opens that notebook <em>from GitHub</em>, at whatever
+    <code>main</code> currently is. When done, <b>File → Save a copy in GitHub</b> pushes it back on a branch.</p>
+  </div>
+  <div class="code"><div class="cap"><span>README.md</span><button type="button">copy</button></div><pre>[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/&lt;org&gt;/sutra/blob/main/notebooks/B1_ner_batch.ipynb)</pre></div>
+
+  <h3>6 · Makefile targets everyone must know</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Command</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td class="m">make verify</td><td>standing-order tests + schema validation of the current run + evaluation ledger. <b>The one command the integration owner runs nightly.</b></td></tr>
+      <tr><td class="m">make world</td><td>regenerate the ground-truth world and all gold labels (CPU, ~4 min)</td></tr>
+      <tr><td class="m">make pull RUN=&lt;id&gt;</td><td>sync a Drive run folder to <code>data/runs/</code> locally via rclone</td></tr>
+      <tr><td class="m">make graph RUN=&lt;id&gt;</td><td>entity resolution → nodes/edges → wipe and reload Neo4j → write metrics back</td></tr>
+      <tr><td class="m">make api</td><td>uvicorn on 127.0.0.1:8000 with reload</td></tr>
+      <tr><td class="m">make ui</td><td>vite dev server on 5173</td></tr>
+      <tr><td class="m">make bundle</td><td>build <code>demo_bundle.zip</code>: artifacts + Neo4j dump + ONNX model + 40 crops</td></tr>
+      <tr><td class="m">make offline</td><td>restore from a bundle with no network at all. <b>Run this on Day 14.</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="data">
+  <div class="shead"><span class="num">08</span><h2>Dataset register</h2></div>
+  <div class="prose">
+    <p>Every row goes into <code>manifests/datasets.yaml</code> with its URL, byte size, SHA-256 and licence
+    before it is used, and <code>make verify</code> checks the hashes. This is thirty minutes of work that
+    prevents the "which version of the CSV did you run that on?" argument on Day 16.</p>
+    <p>Read the <b>Access</b> column first. Two rows are gated and two rows are traps.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Dataset</th><th>Role in the system</th><th>Access</th><th class="n">Size</th><th>Stored</th></tr></thead>
+      <tbody>
+        <tr><td><b>InLegalNER</b><br><span class="chip g">HF · opennyaiorg</span></td>
+          <td>Gold data for the legal-entity types; dev set for calibrating our extractor. 9,435 judgment sentences + 1,560 preambles.</td>
+          <td><span class="chip v">open</span><br><span style="font-size:11px;color:var(--ink2)">Apache-2.0</span></td><td class="n">28 MB</td><td class="m">git</td></tr>
+        <tr><td><b>en_legal_ner_trf</b><br><span class="chip g">HF · spaCy wheel</span></td>
+          <td>The NER model itself. RoBERTa-based, 14 entity types. Also grab <code>en_legal_ner_sm</code> as the CPU fallback for the live-paste demo.</td>
+          <td><span class="chip v">open</span></td><td class="n">1.4 GB</td><td class="m">Colab cache</td></tr>
+        <tr><td><b>InLegalBERT</b><br><span class="chip g">HF · law-ai</span></td>
+          <td>Backbone for both fine-tunes and for context embeddings used in entity resolution.</td>
+          <td><span class="chip v">open</span></td><td class="n">440 MB</td><td class="m">HF cache</td></tr>
+        <tr><td><b>SAML-D</b><br><span class="chip g">Kaggle · berkanoztas</span></td>
+          <td>Financial edges and AML labels. 9,504,852 transactions, 12 features, 28 typologies, 0.1039% suspicious.</td>
+          <td><span class="chip v">open</span></td><td class="n">~1.4 GB</td><td class="m">Kaggle input</td></tr>
+        <tr><td><b>CAVIAR</b><br><span class="chip g">UCINET covert networks</span></td>
+          <td><b>The spine of the world.</b> 110 actors, 11 two-month phases of real wiretap data, published seizures. Your key-player benchmark and your temporal story.</td>
+          <td><span class="chip v">open</span></td><td class="n">&lt;1 MB</td><td class="m">git</td></tr>
+        <tr><td><b>Noordin Top</b><br><span class="chip g">UCINET covert networks</span></td>
+          <td>79 actors, multiple relation layers (trust, operational, financial, training) — the only true multi-relational validation set you get.</td>
+          <td><span class="chip v">open</span></td><td class="n">&lt;1 MB</td><td class="m">git</td></tr>
+        <tr><td><b>9/11 Hijackers · London Gang · Ndrangheta Mafia 2 · Montreal Street Gangs · Cocaine Dealing (Natarajan)</b></td>
+          <td>Additional community-detection and resilience test cases. <b>Replaces the Mexican cartel set, which is not in this collection.</b></td>
+          <td><span class="chip v">open</span></td><td class="n">&lt;5 MB</td><td class="m">git</td></tr>
+        <tr><td><b>CARD-AI / CDR-Generator</b><br><span class="chip g">GitHub</span></td>
+          <td>Base CDR simulator whose feature distributions come from a real telco. We reweight its call graph onto our world's edges rather than using its output raw.</td>
+          <td><span class="chip v">open</span></td><td class="n">code</td><td class="m">vendored</td></tr>
+        <tr><td><b>Faker (en_IN)</b><br><span class="chip g">PyPI</span></td>
+          <td>Indian names, addresses, phone formats — <b>only</b> inside <code>synth/</code>, only for the world builder. Import-banned everywhere else.</td>
+          <td><span class="chip v">open</span></td><td class="n">pkg</td><td class="m">—</td></tr>
+        <tr><td><b>VeRi-776</b><br><span class="chip g">BUPT</span></td>
+          <td>Vehicle Re-ID: 50k+ images, 776 vehicles, 20 cameras. The proper benchmark for your mAP / CMC@1 numbers.</td>
+          <td><span class="chip f">email request</span><br><span style="font-size:11px;color:var(--ink2)">send Day 0</span></td><td class="n">~1.1 GB</td><td class="m">Colab ephemeral</td></tr>
+        <tr><td><b>Telecom Italia Milan</b><br><span class="chip g">Harvard Dataverse</span></td>
+          <td>Aggregated grid activity. Used <em>only</em> to calibrate tower load base rates for co-location lift. Cannot produce call edges.</td>
+          <td><span class="chip o">open · huge</span><br><span style="font-size:11px;color:var(--ink2)">take 7 days, one subset</span></td><td class="n">~20 GB full</td><td class="m">~300 MB slice</td></tr>
+        <tr><td><b>VERI-Wild</b></td>
+          <td><b>Cut from the plan.</b> Signed agreement plus roughly 250 GB. Sixteen times your free Drive for a marginal accuracy gain.</td>
+          <td><span class="chip f">dropped</span></td><td class="n">~250 GB</td><td class="m">—</td></tr>
+        <tr><td><b>VehicleID</b></td>
+          <td>Optional stretch only, and only inside a Kaggle notebook where it never touches Drive.</td>
+          <td><span class="chip o">request</span></td><td class="n">~7 GB</td><td class="m">Kaggle only</td></tr>
+        <tr><td><b>Indian number plates</b><br><span class="chip g">HF · Dataclusterlabs sample / Roboflow Universe</span></td>
+          <td>Real Indian plate crops for the OCR head. The full commercial sets are paid — the public samples plus Roboflow's open ANPR sets are enough at demo scale.</td>
+          <td><span class="chip o">sample open</span></td><td class="n">~200 MB</td><td class="m">Colab ephemeral</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Fetch commands</h3>
+  <div class="prose"><p>Notebook <code>A1_fetch_datasets.ipynb</code> is these commands wrapped in
+  <code>crimenet.ingest</code> functions with hash checks. Run it once; it is idempotent.</p></div>
+  <div class="code"><div class="cap"><span>models &amp; text corpora · Colab</span><button type="button">copy</button></div><pre><b># InLegalNER model (spaCy wheel) + the sentence splitter it needs</b>
+pip install -q https://huggingface.co/opennyaiorg/en_legal_ner_trf/resolve/main/en_legal_ner_trf-any-py3-none-any.whl
+pip install -q https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.2.0/en_core_web_sm-3.2.0-py3-none-any.whl
+
+<b># InLegalNER annotated corpus (train / dev / test)</b>
+for S in TRAIN DEV TEST; do
+  curl -sL "https://huggingface.co/datasets/opennyaiorg/InLegalNER/resolve/main/NER_$S.zip?download=true" -o "NER_$S.zip"
+done
+
+<b># InLegalBERT backbone — pulled by name at train time</b>
+python -c "from transformers import AutoModel; AutoModel.from_pretrained('law-ai/InLegalBERT')"</pre></div>
+
+  <div class="code"><div class="cap"><span>SAML-D · Kaggle API</span><button type="button">copy</button></div><pre>mkdir -p ~/.kaggle &amp;&amp; python - &lt;&lt;'PY'
+from google.colab import userdata; open('/root/.kaggle/kaggle.json','w').write(userdata.get('KAGGLE_JSON'))
+PY
+chmod 600 ~/.kaggle/kaggle.json
+pip install -q kaggle
+kaggle datasets download -d berkanoztas/synthetic-transaction-monitoring-dataset-aml -p /content/raw --unzip
+
+<b># 9.5M rows. Never load it whole. Stratified slice, labels preserved:</b>
+python -m crimenet.ingest.txn_loader --sample 180000 --keep-all-positives \
+       --in /content/raw/SAML-D.csv --out "$RUN/05_txn_edges.parquet"</pre></div>
+
+  <div class="prose"><p>The <code>--keep-all-positives</code> flag matters: at 0.1% prevalence a naive 2%
+  random sample leaves you roughly 200 positive examples and a meaningless PR-AUC. Keep every labelled
+  suspicious transaction, then sample the negatives.</p></div>
+
+  <div class="code"><div class="cap"><span>covert networks · commit these to git</span><button type="button">copy</button></div><pre><b># Download the .csv / UCINET files by hand from the subpages of</b>
+<b>#   https://sites.google.com/site/ucinetsoftware/datasets/covert-networks</b>
+<b># then normalise every one of them to a single edge-list schema:</b>
+python -m crimenet.ingest.covert_loader \
+  --in data/raw/covert/ \
+  --out data/interim/covert_networks.jsonl \
+  --schema "network,layer,src,dst,weight,phase"
+
+<b># 15 minutes of clicking. Do it once, commit the normalised output,</b>
+<b># and nobody ever has to touch a UCINET .##h file again.</b></pre></div>
+
+  <h3>Storage budget · the free Drive tier is 15 GB and it is shared with Gmail</h3>
+  <div class="prose"><p>This is the constraint that quietly kills Colab-based team projects. The discipline:
+  <b>raw pixels never touch Drive; only derived artifacts do.</b> Embeddings are 40× smaller than the images
+  that produced them and they are all the graph needs.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th class="n">Size</th><th>Lives where</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>VeRi-776 images</td><td class="n">1.1 GB</td><td class="m">/content, re-downloaded per session</td><td>needed for ~90 min of GPU, then never again</td></tr>
+      <tr><td>SAML-D full CSV</td><td class="n">1.4 GB</td><td class="m">Kaggle input, read-only</td><td>zero transfer cost inside a Kaggle notebook</td></tr>
+      <tr><td>Milan telecom slice</td><td class="n">300 MB</td><td class="m">/content</td><td>collapsed to a 40 KB tower-load table before it leaves</td></tr>
+      <tr><td>Fine-tuned checkpoints</td><td class="n">440 MB each</td><td class="m"><b>private HF Hub repo</b></td><td>versioned, free, and <code>from_pretrained</code> just works from any notebook</td></tr>
+      <tr><td>Re-ID embeddings f16</td><td class="n">~5 MB</td><td class="m">Drive</td><td>4,800 × 512 float16 — this is what the graph actually consumes</td></tr>
+      <tr><td>All 16 artifact files</td><td class="n">~90 MB</td><td class="m">Drive, per run</td><td>keep the last 8 runs, prune the rest weekly</td></tr>
+      <tr><td>Camera crops for the UI</td><td class="n">~25 MB</td><td class="m">Drive + bundle</td><td>only the ~200 crops the demo actually displays</td></tr>
+      <tr><td><b>demo_bundle.zip</b></td><td class="n">&lt;300 MB</td><td class="m">GitHub Release</td><td>2 GB per-file limit, public URL, works on any laptop</td></tr>
+      <tr><td><b>Drive total</b></td><td class="n"><b>~1.1 GB</b></td><td class="m">of 15 GB</td><td>headroom for eight runs and a bad day</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="phases">
+  <div class="shead"><span class="num">09</span><h2>Phases P0 – P8</h2></div>
+  <div class="prose">
+    <p>Days are counted from <b>D0 = Thu 3 Sep</b>. Phases overlap heavily — that is the point of six people
+    and of freezing the artifact contract first. Each phase ends at a <b>gate</b>: a binary, checkable
+    condition. If a gate does not close, the phase is not done, and you say so at the 21:00 check-in rather
+    than discovering it on Day 16.</p>
+  </div>
+
+  <div class="gantt"><table>
+    <thead><tr><th class="lab">Phase</th>
+      <th class="d">D0</th><th class="d">1</th><th class="d">2</th><th class="d">3</th><th class="d">4</th>
+      <th class="d">5</th><th class="d">6</th><th class="d">7</th><th class="d">8</th><th class="d">9</th>
+      <th class="d">10</th><th class="d">11</th><th class="d">12</th><th class="d">13</th><th class="d">14</th>
+      <th class="d">15</th><th class="d">16</th><th class="d">17</th></tr></thead>
+    <tbody>
+      <tr><td class="lab">P0 foundations · all</td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P1 world + data · A</td><td class="c"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P2 legal NLP · B</td><td class="c"></td><td class="c"></td><td class="c on soft"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on soft"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P3 vision · C</td><td class="c on soft"></td><td class="c"></td><td class="c on soft"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P4 resolution · D</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P5 graph + neo4j · E</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P6 analytics + risk · D</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P7 backend + UI · E F</td><td class="c"></td><td class="c"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on soft"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td><td class="c"></td></tr>
+      <tr><td class="lab">P8 freeze + rehearse · all</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c gatecell"></td><td class="c on"></td><td class="c on"></td><td class="c on"></td><td class="c"></td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p style="font-size:12.5px;color:var(--ink2)">Solid = primary effort. Pale = part-time
+  or scaffolding. Amber on D13 = the offline dry run, the single most under-rated day on this chart.</p></div>
+  <div class="phase">
+    <header><span class="pid">P0</span><h3>Foundations</h3>
+      <span class="chip o">D0 – D1</span><span class="chip a">all six</span></header>
+    <div class="pbody">
+      <ol>
+        <li>Run every item in <a href="#setup">§07</a> on all six machines. Nobody starts P1–P7 until
+        <code>make verify</code> is green on their own laptop.</li>
+        <li><b>Write the seven standing-order tests first.</b> They will fail — there is no code yet. That is
+        correct; they are the specification. Wire them into GitHub Actions on push.</li>
+        <li>Write <code>schema/</code> — the Pydantic models for every node, edge and artifact row in
+        <a href="#contract">§06</a>. This is a two-hour job for one person and it unblocks the other five.</li>
+        <li>Generate a <b>20-row stub of every artifact file</b> by hand and commit it under
+        <code>tests/fixtures/stub_run/</code>. WS-D and WS-E now build against real-shaped data on Day 2,
+        months before the real data exists. This single step is worth more than any other on Day 0.</li>
+        <li>Assign workstream owners and the rotating integration-owner schedule. Pin it in the group chat.</li>
+        <li>Create the Drive folders, the private HF Hub repo for checkpoints, and one GitHub Project board
+        with a column per phase.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>nothing</dd></div>
+      <div><dt>Outputs</dt><dd>schema/ · tests/ · fixtures/stub_run/ · datasets.yaml skeleton · CI green</dd></div>
+      <div><dt>Watch out</dt><dd>the temptation to start modelling on Day 0. Don't. A frozen contract is worth two days of GPU time.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>Six machines run <code>make verify</code> successfully. The seven
+    standing-order tests exist and fail for the right reason. A stub run validates against the schema.</span></div>
+  </div>
+
+  <div class="phase">
+    <header><span class="pid">P1</span><h3>Ground-truth world and data acquisition</h3>
+      <span class="chip o">D1 – D3</span><span class="chip a">WS-A</span></header>
+    <div class="pbody">
+      <ol>
+        <li><b>Fetch and normalise the covert networks.</b> Download CAVIAR, Noordin Top, 9/11 Hijackers,
+        London Gang, Ndrangheta Mafia 2, Montreal Street Gangs and Cocaine Dealing from the UCINET covert
+        collection. Convert all of them to one edge-list schema
+        <code>(network, layer, src, dst, weight, phase)</code> and commit the result. Keep CAVIAR's 11 phases —
+        they are your time dimension and nobody else will have real temporal criminal-network data.</li>
+        <li><b>Build the world.</b> <code>synth/world.py</code>: take the union of those graphs as the covert
+        core, add ~1,200 background persons with ordinary-life edges so the covert core is not trivially
+        separable, then attach identities — names, 1–3 MSISDNs each, addresses, bank accounts, 260 vehicles
+        with real state plate formats. Seed everything; the world must be byte-reproducible from a seed.</li>
+        <li><b>Render FIRs.</b> <code>synth/fir_render.py</code>. Eight crime types (theft, burglary,
+        robbery, NDPS, cheating, extortion, vehicle theft, hurt), each with 4–6 narrative templates carrying
+        realistic register prose, correct IPC / BNS section citations, station names, and a complainant
+        statement. <b>Inject the noise deliberately and log it:</b> 15% of names misspelled or transliterated
+        differently, 10% of phone numbers with a digit dropped, 20% of vehicles with no plate mentioned,
+        aliases for 12% of persons, and 8% of persons appearing under two spellings across two FIRs. The noise
+        log <em>is</em> the entity-resolution answer key.</li>
+        <li><b>Render CDRs.</b> Vendor CARD-AI's generator for its realistic duration and time-of-day
+        distributions, then reweight the dyad frequencies so the call graph reflects your world's true edges
+        with CAVIAR's phase structure. Add tower assignments from the Milan-calibrated load profile so that
+        busy towers are genuinely busy — otherwise every co-location score is noise.</li>
+        <li><b>Graft the transactions.</b> Take the 180k SAML-D slice and re-key <code>src_account</code> /
+        <code>dst_account</code> onto your world's accounts, preserving each row's typology label and
+        structure. Route the laundering typologies through the covert core. Keep the original label.</li>
+        <li><b>Render camera sightings.</b> 18 cameras, 30 days, 4,800 sightings. Each references a real
+        image crop from the Re-ID gallery so WS-C has something to embed. Plant the demo's key evidence here:
+        one vehicle seen at two incident locations, plate unreadable at both.</li>
+        <li><b>Write the answer key.</b> <code>truth/identities.json</code>, <code>truth/edges.json</code>,
+        <code>truth/keyplayers.json</code>, <code>truth/ner_gold.jsonl</code>, <code>truth/relations_gold.jsonl</code>.
+        Gitignored. Only <code>crimenet.eval</code> may read this directory, enforced by the import firewall test.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>covert edge lists · SAML-D · CARD-AI · Milan slice · Faker(en_IN)</dd></div>
+      <div><dt>Outputs</dt><dd>01_fir_docs · 04_cdr_calls · 05_txn_edges · 06_sightings (image refs) · truth/*</dd></div>
+      <div><dt>Watch out</dt><dd>FIR prose that reads like a template. Write five by hand first, read them aloud, then templatise.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span><code>make world</code> reproduces byte-identical output from a seed.
+    240 FIRs read plausibly to someone who has seen a real FIR. Gold NER spans align to the rendered text
+    with zero offset errors — check this with an assertion, not by eye.</span></div>
+  </div>
+  <div class="phase">
+    <header><span class="pid">P2</span><h3>Legal NLP — three-layer entity extraction</h3>
+      <span class="chip o">D2 – D8</span><span class="chip a">WS-B</span><span class="chip g">GPU Colab</span></header>
+    <div class="pbody">
+      <ol>
+        <li><b>Layer 1 — InLegalNER, as-is.</b> Notebook <code>B1_ner_batch</code>. Load
+        <code>en_legal_ner_trf</code> plus <code>en_core_web_sm</code> for preamble splitting, run in
+        <code>run_type='sent'</code> mode (slower, materially more accurate than <code>'doc'</code>), with
+        postprocessing on so you also get statute and precedent clustering for free. Write every span to
+        <code>02_ner_spans.jsonl</code> tagged <code>extractor='inlegalner'</code>. Map its 14 types onto
+        yours: <code>PETITIONER</code>/<code>RESPONDENT</code>/<code>WITNESS</code>/<code>OTHER_PERSON</code>
+        → <code>PERSON</code> with a <code>role</code> attribute, <code>GPE</code> → <code>LOCATION</code>,
+        <code>ORG</code> → <code>ORGANISATION</code>, keep <code>STATUTE</code>/<code>PROVISION</code>/<code>DATE</code>.
+        Score it against gold and record the number — this is your baseline.</li>
+        <li><b>Layer 2 — the rule extractor.</b> <code>nlp/rules.py</code>, plain Python, runs in
+        milliseconds, handles everything InLegalNER structurally cannot:
+          <ul>
+            <li>MSISDN: <code>(?:\+?91[\s-]?)?[6-9]\d{9}</code>, with a checksum-free validity filter and a
+            guard against matching Aadhaar-shaped digit runs.</li>
+            <li>Plate: <code>[A-Z]{2}[\s-]?\d{1,2}[\s-]?[A-Z]{1,3}[\s-]?\d{4}</code>, validated against the
+            real RTO state-code list. New-series BH plates get their own pattern.</li>
+            <li>Amount: <code>₹</code>/<code>Rs.</code> + numeral, plus the Indian words — lakh, lac, crore,
+            thousand — normalised to integer paise.</li>
+            <li>Sections: IPC and BNS both, since FIRs written after 1 July 2024 cite BNS. Handle the
+            <code>u/s 379 r/w 34</code> form.</li>
+            <li>Account and IFSC patterns.</li>
+          </ul>
+        Rules should hit F1 ≥ 0.92 on these types. Do not try to beat them with a model; use the model for
+        what rules cannot do.</li>
+        <li><b>Layer 3 — fine-tune InLegalBERT for FIR entities.</b> Notebook <code>B2_finetune_entities</code>.
+        <code>AutoModelForTokenClassification</code> on <code>law-ai/InLegalBERT</code>, BIO tagging over 9
+        types, trained on the rendered FIRs' gold spans. This is only possible <em>because</em> P1 rendered the
+        FIRs and therefore knows the answers. About 15 minutes on a free T4 at batch 16, 3 epochs, lr 3e-5,
+        max_len 256 with stride-128 overlapping windows for the long narratives. Push to the private HF repo.
+        Target micro-F1 ≥ 0.88.</li>
+        <li><b>Merge the three layers.</b> <code>nlp/merge.py</code>: rules win on their types (they are
+        deterministic), the fine-tune wins on person and organisation inside FIR text, InLegalNER wins on
+        statutes and provisions. On overlapping spans, prefer the longer span from the higher-precedence
+        extractor and <b>keep the losing candidates in the record</b> — they become the Confidence Lens's
+        "inferred" annotations rather than being thrown away.</li>
+        <li><b>Relation extraction.</b> Notebook <code>B3_finetune_relations</code>. Sentence-pair
+        classification over <code>(sentence, head_mention, tail_mention)</code> with entity markers inserted
+        into the text, predicting <code>ASSOCIATED_WITH · USES · OWNS · SEEN_AT · TRANSACTED_WITH · NONE</code>.
+        Same backbone, same gold source. Target macro-F1 ≥ 0.80. This is what makes the graph
+        <em>multi-relational from text</em> rather than just co-occurrence — a real differentiator, because
+        almost everyone else will draw an edge whenever two names appear in the same document.</li>
+        <li><b>Crime type and MO embedding.</b> Sequence classification for the eight crime types, plus mean
+        pooled CLS embeddings per FIR. The embeddings give you a bonus feature nobody asked for: cluster them
+        and you surface "these four FIRs describe the same modus operandi", which reads as investigative
+        insight rather than plumbing.</li>
+        <li><b>Context embeddings for resolution.</b> Notebook <code>B4_embed_context</code>. For every person
+        mention, embed a ±40-token window. WS-D uses cosine over these as an entity-resolution feature — it is
+        what separates two different Ramesh Kumars appearing in unrelated cases.</li>
+        <li><b>Export the CPU fallback.</b> Quantise the fine-tuned token classifier to ONNX int8 and check
+        it into the demo bundle. It is what powers the live-paste moment in the demo with no GPU and no network.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>01_fir_docs.jsonl · truth/ner_gold.jsonl · truth/relations_gold.jsonl</dd></div>
+      <div><dt>Outputs</dt><dd>02_ner_spans · 03_fir_entities · 03b_fir_relations · 03c_fir_meta · HF checkpoints · ONNX int8</dd></div>
+      <div><dt>Watch out</dt><dd>spaCy version pinning. The legal-NER wheel wants a specific spaCy; pin it in <code>[colab]</code> extras or you will fight it weekly.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>All four NLP rows of the evaluation ledger are filled with numbers at
+    or above target, and <code>03_fir_entities.jsonl</code> validates against the schema with a
+    <code>source_ref</code> on every single row.</span></div>
+  </div>
+  <div class="phase">
+    <header><span class="pid">P3</span><h3>Vehicle Re-ID and plate reading</h3>
+      <span class="chip o">D2 – D7</span><span class="chip a">WS-C</span><span class="chip g">GPU Colab / Kaggle</span></header>
+    <div class="pbody">
+      <ol>
+        <li><b>Zero-training baseline on Day 2, before any dataset arrives.</b> DINOv2 ViT-B/14 or CLIP
+        ViT-L, L2-normalised embeddings, cosine similarity. On vehicle crops this gives a genuinely usable
+        Re-ID baseline with no labels and no training, and it means P3 is never blocked on the VeRi-776
+        email. Establish CMC@1 on whatever crops you have and record it.</li>
+        <li><b>Then improve it, if and when VeRi-776 lands.</b> Add an ArcFace or triplet head on the frozen
+        backbone, train 10 epochs on the VeRi-776 train split — under an hour on a free T4. Evaluate mAP and
+        CMC@1 on the official test split with the standard cross-camera protocol (exclude same-camera
+        gallery matches, or your numbers are meaninglessly high). If the dataset never arrives, ship the
+        baseline and say so plainly in the deck; an honest baseline beats a fabricated benchmark.</li>
+        <li><b>Build the gallery and match across cameras.</b> <code>vision/gallery.py</code>. For each
+        sighting embedding, retrieve the top-k from other cameras, keep pairs above threshold τ, and
+        <b>add a physical-plausibility filter</b>: reject a match if the implied speed between the two camera
+        locations exceeds 120 km/h. That filter is three lines and it removes a large slice of your false
+        positives — mention it in the pitch, because it shows you thought about the domain and not just the
+        metric.</li>
+        <li>Calibrate τ so that precision ≥ 0.95 on the ground-truth sighting pairs, then <b>report the
+        recall you gave up to get there</b>. In an investigative tool a false link is far more expensive
+        than a missed one: a wrong link puts an innocent person in a suspect's network.</li>
+        <li><b>Plate pipeline with an abstention gate.</b> YOLOv8n or RT-DETR plate detector (train on the
+        open Roboflow ANPR sets, ~30 min), crop, rectify, then PaddleOCR or TrOCR for the characters. Then the
+        gate, which is the part that matters:
+          <ul>
+            <li>OCR mean character confidence &lt; 0.80 → <code>plate_status = "unreadable"</code>,
+            <code>plate_read = "Unknown"</code></li>
+            <li>String fails the RTO plate grammar → <code>"invalid_format"</code>, <code>"Unknown"</code></li>
+            <li>Detected box &lt; 24 px tall → <code>"too_small"</code>, <code>"Unknown"</code></li>
+          </ul>
+        Never emit a partial or guessed plate. <code>MH-12-AB-1234</code> and
+        <code>MH-12-AB-1284</code> are two different vehicles and two different people.</li>
+        <li><b>Write the artifacts.</b> <code>06_sightings.jsonl</code> with the abstention reason preserved,
+        and <code>07_vehicle_embed.npy</code> as float16 with an aligned id file. Store the ~200 crops the UI
+        will actually display; discard the rest.</li>
+        <li>Hand WS-D the vehicle identity clusters — connected components over accepted matches, each with
+        its similarity evidence — not raw pairs. <code>SEEN_AT</code> edges get built from clusters.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>sighting image refs from P1 · VeRi-776 (if it arrives) · Roboflow ANPR sets</dd></div>
+      <div><dt>Outputs</dt><dd>06_sightings · 07_vehicle_embed + ids · vehicle clusters with similarity evidence · ~200 UI crops</dd></div>
+      <div><dt>Watch out</dt><dd>same-camera gallery leakage inflating mAP. Use the official protocol.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>Cross-camera matching at precision ≥ 0.95 with the recall stated.
+    Every unreadable plate carries a reason code. The abstention rate is a reported number, not a hidden one.</span></div>
+  </div>
+
+  <div class="phase">
+    <header><span class="pid">P4</span><h3>Entity resolution</h3>
+      <span class="chip o">D4 – D9</span><span class="chip a">WS-D</span><span class="chip f">hardest phase</span></header>
+    <div class="pbody">
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:12px">Budget more time here than feels
+      reasonable. This is the stage that decides whether your graph is intelligence or nonsense, and it is
+      the stage every competing team will do with <code>str.lower() == str.lower()</code>.</p>
+      <ol>
+        <li><b>Blocking</b> — never compare all pairs. Block on: last 4 digits of any MSISDN; normalised
+        plate; double-metaphone of the surname; first-initial + district. Union the candidate sets. Target
+        ≥ 0.98 pair completeness at under 1% of the full Cartesian product, and <em>measure</em> both —
+        blocking recall is the ceiling on everything downstream.</li>
+        <li><b>Normalise Indian names properly.</b> This is where the marks are. Strip honorifics
+        (Shri, Smt, Md, Mohd, S/o, W/o, D/o); handle initials-before and initials-after conventions
+        (<code>R. Kumar</code> ↔ <code>Kumar R</code> ↔ <code>Ramesh K.</code>); use
+        <code>indic-transliteration</code> so a Devanagari spelling and a Latin one collapse; keep the
+        original surface form in every case, because the UI must show what the record actually said.</li>
+        <li><b>Features per candidate pair</b> — 14 of them, all cheap:
+        exact MSISDN match · MSISDN edit distance 1 · plate match · Jaro-Winkler on normalised name ·
+        token-set ratio · surname match · alias-list overlap · same FIR co-occurrence · shared phone ·
+        shared account · shared vehicle · InLegalBERT context cosine · temporal compatibility ·
+        district match.</li>
+        <li><b>Tiered decision, not one threshold.</b> Deterministic rules first: a shared strong identifier
+        (same MSISDN, same plate) merges outright. Everything else goes to a logistic regression trained on
+        the P1 noise log, and its output falls into three bands — <code>≥0.92 auto-merge</code>,
+        <code>0.55–0.92 review queue</code>, <code>&lt;0.55 no merge</code>. Use logistic regression rather
+        than a gradient-boosted model on purpose: the coefficients are the explanation, and "merged because
+        the phone matched and the context similarity was 0.87" is a sentence you can put in the UI.</li>
+        <li><b>Cluster with must-not-link constraints.</b> Union-find over accepted pairs, but block any
+        merge between two persons who appear as <em>distinct parties in the same FIR</em> — a complainant and
+        the person complained against are not the same person no matter how similar their names are.
+        Transitive closure without this constraint is how you get one giant absurd super-node, and it will
+        happen to you on the first run.</li>
+        <li><b>Record the provenance of every merge.</b> <code>merge_evidence</code> is a list of the specific
+        facts that justified it, each with its <code>source_ref</code>. This is what the UI shows when an
+        investigator asks "why do you think these are the same person?", and it is also how they undo it.</li>
+        <li><b>Score it.</b> Pairwise P/R/F1, B³ F1, and cluster-count error against
+        <code>truth/identities.json</code>. Gate at B³ ≥ 0.85 in CI. Then look at the twenty worst errors by
+        hand — they will tell you which feature to add, and it is usually the transliteration one.</li>
+        <li>Do the same for phones (SIM ↔ IMEI swaps), vehicles (from P3 clusters) and accounts. Persons are
+        the hard case; the rest are mostly deterministic.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>03_fir_entities · 04_cdr_calls · 05_txn_edges · vehicle clusters · context embeddings</dd></div>
+      <div><dt>Outputs</dt><dd>08_er_clusters.jsonl with merge_evidence and review_state · ER metrics into the ledger</dd></div>
+      <div><dt>Watch out</dt><dd>the giant super-node. Assert a maximum cluster size of 8 and fail loudly.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>B³ F1 ≥ 0.85 and pairwise F1 ≥ 0.90 on the hidden identity map.
+    No cluster exceeds 8 members. Every merge has at least one piece of evidence with a resolvable
+    <code>source_ref</code>.</span></div>
+  </div>
+  <div class="phase">
+    <header><span class="pid">P5</span><h3>Graph construction and Neo4j</h3>
+      <span class="chip o">D8 – D10</span><span class="chip a">WS-E</span></header>
+    <div class="pbody">
+      <ol>
+        <li>Turn resolved clusters into <code>09_nodes.parquet</code>: one row per canonical entity, with
+        <code>provenance</code>, <code>confidence</code>, and the full list of contributing
+        <code>source_refs</code>. Every field that is missing gets the literal string <code>"Unknown"</code> —
+        no nulls reach the graph.</li>
+        <li>Build <code>10_edges.parquet</code>, one typed edge per relationship, with a timestamp wherever
+        one exists. Seven types, and every one carries its own attributes:
+        <code>CALLED</code> (duration, tower) · <code>CO_LOCATED</code> (tower/camera, window, lift) ·
+        <code>ASSOCIATED_WITH</code> (fir_id, relation confidence) · <code>TRANSACTED_WITH</code> (amount,
+        channel, typology) · <code>SEEN_AT</code> (camera, similarity) · <code>USES</code>/<code>OWNS</code> ·
+        <code>MEMBER_OF</code>.</li>
+        <li>Apply constraints and indexes before loading anything, or the load will be slow and the
+        deduplication will not hold.</li>
+        <li>Load with batched <code>UNWIND</code> through the Python driver, 5,000 rows per transaction. At
+        410k edges this takes under two minutes. Do not use one <code>MERGE</code> per row.</li>
+        <li>Write P6's computed metrics back onto the nodes as properties so the API can filter and sort in
+        Cypher instead of in Python.</li>
+        <li><code>make graph</code> must be idempotent: wipe, reload, recompute, from a run id, in one
+        command. You will run it forty times.</li>
+        <li>Export <code>neo4j-admin database dump</code> into the demo bundle so the demo laptop restores the
+        graph in seconds rather than rebuilding it.</li>
+      </ol>
+      <div class="code"><div class="cap"><span>graph/cypher/00_constraints.cypher</span><button type="button">copy</button></div><pre>CREATE CONSTRAINT person_id  IF NOT EXISTS FOR (n:Person)       REQUIRE n.person_id     IS UNIQUE;
+CREATE CONSTRAINT phone_num  IF NOT EXISTS FOR (n:Phone)        REQUIRE n.phone_number  IS UNIQUE;
+CREATE CONSTRAINT vehicle_id IF NOT EXISTS FOR (n:Vehicle)      REQUIRE n.vehicle_id    IS UNIQUE;
+CREATE CONSTRAINT loc_id     IF NOT EXISTS FOR (n:Location)     REQUIRE n.location_id   IS UNIQUE;
+CREATE CONSTRAINT org_id     IF NOT EXISTS FOR (n:Organisation) REQUIRE n.org_id        IS UNIQUE;
+CREATE CONSTRAINT fir_id     IF NOT EXISTS FOR (n:FIR)          REQUIRE n.fir_id        IS UNIQUE;
+CREATE CONSTRAINT acct_id    IF NOT EXISTS FOR (n:Account)      REQUIRE n.account_id    IS UNIQUE;
+
+CREATE INDEX person_risk  IF NOT EXISTS FOR (n:Person) ON (n.risk_score);
+CREATE INDEX person_comm  IF NOT EXISTS FOR (n:Person) ON (n.community);
+CREATE INDEX fir_date     IF NOT EXISTS FOR (n:FIR)    ON (n.date);
+CREATE FULLTEXT INDEX entity_search IF NOT EXISTS
+  FOR (n:Person|Organisation|Location) ON EACH [n.name, n.aliases];</pre></div>
+      <div class="code"><div class="cap"><span>graph/neo4j_loader.py · the shape of every load</span><button type="button">copy</button></div><pre>CALLED = """
+UNWIND $rows AS r
+MATCH (a:Phone {phone_number: r.src})
+MATCH (b:Phone {phone_number: r.dst})
+MERGE (a)-[e:CALLED {call_id: r.call_id}]-&gt;(b)
+SET   e.ts = datetime(r.ts), e.duration_s = r.duration_s,
+      e.tower_id = r.tower_id, e.source_ref = r.source_ref,
+      e.confidence = r.confidence, e.provenance = r.provenance
+"""
+for chunk in batched(rows, 5000):
+    session.execute_write(lambda tx: tx.run(CALLED, rows=chunk))</pre></div>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>08_er_clusters · 03b_fir_relations · 04_cdr_calls · 05_txn_edges · 06_sightings</dd></div>
+      <div><dt>Outputs</dt><dd>09_nodes · 10_edges · a loaded Neo4j database · neo4j dump in the bundle</dd></div>
+      <div><dt>Watch out</dt><dd>datetime types. Store real <code>datetime()</code>, not strings, or the time slider will be painful.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span><code>make graph RUN=&lt;id&gt;</code> goes from artifacts to a queryable
+    graph in under three minutes, twice in a row, with identical node and edge counts. A four-hop path query
+    returns in under 200 ms.</span></div>
+  </div>
+  <div class="phase">
+    <header><span class="pid">P6</span><h3>Analytics, risk scoring, evidence</h3>
+      <span class="chip o">D9 – D13</span><span class="chip a">WS-D</span></header>
+    <div class="pbody">
+      <ol>
+        <li>Centrality and key players — see <a href="#analytics">§12</a> for the specification. Run in
+        Colab with <code>networkx</code> and <code>igraph</code>, write <code>11_metrics.parquet</code>,
+        load the properties back into Neo4j. Do <b>not</b> compute these live in the API.</li>
+        <li>Communities: Louvain on the fused multi-layer graph plus per-layer Leiden so you can say
+        "these two people are in the same financial community but different communication communities",
+        which is a genuinely investigative observation.</li>
+        <li>The six anomaly detectors, in the order they pay off:
+        <b>co-location lift</b> first (it drives the demo), then <b>structuring</b>, <b>rapid pass-through</b>,
+        <b>call burst</b>, <b>dormant reactivation</b>, <b>fan-in/fan-out</b>. Each writes rows to
+        <code>12_anomalies.jsonl</code> with its statistic, its threshold and its source refs — never a bare
+        boolean.</li>
+        <li>The supervised AML model on SAML-D labels: gradient boosting on account-level behavioural
+        features (rolling velocity, net-flow directionality, counterparty diversity, round-amount ratio).
+        Report PR-AUC and precision@500. Its output is <em>one input</em> to the risk score, not the score.</li>
+        <li>Temporal analysis over CAVIAR's 11 phases: recompute centrality per phase, track each actor's
+        rank trajectory, and detect role changes. This produces the time slider's data and the one chart in
+        the deck that no other team can produce, because no other team has real phased data.</li>
+        <li>Risk scoring — the additive model in <a href="#analytics">§12</a>. Build it as a table of
+        (feature → points → cap), not as a model output. Then fit a logistic regression against the hidden
+        key players to <em>choose</em> the point values, and publish the coefficients. Learned weights,
+        readable arithmetic.</li>
+        <li>Enforce the corroboration rule: fewer than <b>two independent source types</b> means no score at
+        all, only <code>"Insufficient evidence"</code>. Measure how many false positives this removes and
+        put that number in the deck.</li>
+        <li>Evidence assembly and the template narrator — <a href="#evidence">§13</a>. Write
+        <code>14_evidence.jsonl</code>, then read ten of them out loud. If any sentence would embarrass you
+        in front of a magistrate, fix the template.</li>
+        <li><code>eval/ledger.py</code> writes <code>15_ledger.json</code> on every run. Wire it into
+        <code>make verify</code> so the numbers in your deck are never stale.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>09_nodes · 10_edges · SAML-D labels · truth/keyplayers.json (eval only)</dd></div>
+      <div><dt>Outputs</dt><dd>11_metrics · 12_anomalies · 13_risk · 14_evidence · 15_ledger</dd></div>
+      <div><dt>Watch out</dt><dd>betweenness on 4.2k nodes is fine exactly; do not reach for approximations and do not run it per request.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>Key-player recall@10 ≥ 0.70 on CAVIAR and end-to-end recall@10 ≥ 0.80 on
+    the hidden set. Every one of the top 20 Potential Suspects has ≥ 2 independent source types and a complete
+    evidence record.</span></div>
+  </div>
+
+  <div class="phase">
+    <header><span class="pid">P7</span><h3>Backend, dashboard, demo bundle</h3>
+      <span class="chip o">D2 – D16</span><span class="chip a">WS-E + WS-F</span></header>
+    <div class="pbody">
+      <ol>
+        <li><b>From D2, against the stub run.</b> WS-E and WS-F must never be blocked on a model. The 20-row
+        fixtures from P0 are enough to build every screen. By the time real artifacts land on D9 the UI should
+        already be nearly finished, and the real data should just appear in it.</li>
+        <li>FastAPI skeleton, all routes in <a href="#api">§14</a>, returning fixture data first, then
+        pointed at Neo4j.</li>
+        <li>Auth and audit on D3, not D16. Bearer token, two roles, and an append-only audit log of every
+        entity a user looked at. Retrofitting an audit log into a finished API is unpleasant, and a
+        law-enforcement tool without one has an obvious hole a judge will find.</li>
+        <li>React + Vite + TS. Cytoscape.js with the <code>fcose</code> layout for the canvas. Build the
+        Entity Inspector and Evidence Layer view before the graph canvas — the evidence panel is what wins
+        the pitch; the graph is what gets the screenshot.</li>
+        <li>Then the four differentiating views, in this order of value: <b>Evidence click-through to the raw
+        record</b>, <b>Confidence Lens</b>, <b>resolution review queue</b>, <b>time slider</b>. See
+        <a href="#ui">§15</a>.</li>
+        <li>Case export: a PDF and a JSON of one Potential Suspect's complete evidence record, with every
+        <code>source_ref</code> resolved and a standing disclaimer on the cover page.</li>
+        <li><code>make bundle</code> from D10, run nightly. Artifacts + Neo4j dump + ONNX model + UI crops,
+        under 300 MB, attached to a GitHub Release.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>stub fixtures from D2 · real run artifacts from D9 · Neo4j from D10</dd></div>
+      <div><dt>Outputs</dt><dd>FastAPI service · React dashboard · demo_bundle.zip · case export</dd></div>
+      <div><dt>Watch out</dt><dd>1,400 nodes rendered at once is a hairball. Default the canvas to a filtered ego-network, not the whole graph.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>A person who has never seen the project can, unaided, open the
+    dashboard, find the top Potential Suspect, read why, and click through to the FIR sentence that
+    justifies it. Test this on someone outside the team.</span></div>
+  </div>
+
+  <div class="phase">
+    <header><span class="pid">P8</span><h3>Freeze, rehearse, submit</h3>
+      <span class="chip o">D13 – D16</span><span class="chip a">all six</span></header>
+    <div class="pbody">
+      <ol>
+        <li><b>D13 — the offline dry run.</b> Turn Wi-Fi off. Run <code>make offline</code> on the demo
+        laptop and perform the entire five-minute demo start to finish. Everything that breaks here would
+        have broken on stage. Do this on D13 so you have three days to fix it, not on D17.</li>
+        <li><b>D14 — feature freeze at 18:00.</b> After that, bug fixes and rehearsal only. Every hackathon
+        team loses points to a feature merged at 03:00 that broke the demo path.</li>
+        <li>Rehearse the five minutes <b>four times</b>, on the actual demo laptop, with the actual projector
+        resolution, timed. Then rehearse the failure path: the graph does not load, and you open the
+        pre-recorded screen capture without breaking stride.</li>
+        <li>Record a 90-second screen capture of the working demo and put it in the deck. It is your
+        insurance and it costs twenty minutes.</li>
+        <li>Prepare the Q&amp;A answers you know are coming: <em>Where did the data come from? What is your
+        false positive rate? What stops this being misused? What happens on real police data? Is this
+        DPDP-compliant?</em> The answers are §02, §12, §00 and §18 respectively — assign one owner per
+        question.</li>
+        <li><b>Submit on D16 — Saturday 19 September</b>, a full day before the gate. Portals fail on
+        deadline day, without exception.</li>
+      </ol>
+    </div>
+    <dl class="io">
+      <div><dt>Inputs</dt><dd>everything</dd></div>
+      <div><dt>Outputs</dt><dd>deck · 90s capture · offline-verified demo laptop · submitted entry</dd></div>
+      <div><dt>Watch out</dt><dd>demoing from a laptop that has never run <code>make offline</code>.</dd></div>
+    </dl>
+    <div class="gate"><b>Gate</b><span>The full demo runs with Wi-Fi off, four times, on the demo machine, in
+    under five minutes, with the evaluation ledger fully populated. Submission confirmed a day early.</span></div>
+  </div>
+</section>
+<section id="colab">
+  <div class="shead"><span class="num">10</span><h2>Colab operating rules</h2></div>
+  <div class="prose">
+    <p>You have no local GPU and six people sharing free tiers. That is workable, but only under discipline.
+    Free Colab gives you a T4 with no guaranteed allowance, a 12-hour ceiling, idle disconnects, and
+    availability that varies by hour. Kaggle gives roughly 30 GPU-hours a week per account, 12-hour sessions,
+    and a T4×2 or P100 option. Six accounts is therefore about 180 GPU-hours a week for free — far more than
+    this project needs, <em>if</em> nothing has to be recomputed.</p>
+  </div>
+  <div class="grid2">
+    <div class="kv">
+      <h5>Every batch job is resumable, no exceptions</h5>
+      <p>A disconnect at hour 3 must cost minutes, not the run. The pattern is four lines and it is
+      mandatory for every notebook that loops.</p>
+      <div class="code" style="margin:8px 0 0"><pre>done = RUN.done_ids('02_ner_spans.jsonl')
+todo = [d for d in docs if d['fir_id'] not in done]
+for batch in batched(todo, 64):
+    RUN.append('02_ner_spans.jsonl', ner_batch(batch))
+    <b># append() flushes and fsyncs to Drive per batch</b></pre></div>
+    </div>
+    <div class="kv">
+      <h5>Notebooks are runners, not code</h5>
+      <p>Under 20 lines: bootstrap cell, one import, one function call, one print. If you are writing a loop
+      body in a notebook, it belongs in <code>src/crimenet/</code> where it can be tested, reviewed, and run
+      by five other people. This one rule is the difference between six people collaborating and six people
+      maintaining six divergent copies of the same broken cell.</p>
+    </div>
+    <div class="kv">
+      <h5>Kaggle for Kaggle-hosted data</h5>
+      <p>SAML-D is 1.4 GB on Kaggle. Downloading it into Colab and then to Drive is a slow round trip you pay
+      every session. Inside a Kaggle notebook it is already mounted at <code>/kaggle/input</code> at zero
+      cost. Do the heavy transaction feature engineering there, write the 40 MB result out, and only that
+      crosses to Drive.</p>
+    </div>
+    <div class="kv">
+      <h5>Checkpoints go to Hugging Face, not Drive</h5>
+      <p>A private HF repo is free, versioned, and <code>from_pretrained('&lt;org&gt;/inlegalbert-fir-ner')</code>
+      works from any notebook or any teammate's machine without a Drive mount or a share dialogue. Drive is
+      for artifacts; HF Hub is for weights.</p>
+    </div>
+    <div class="kv">
+      <h5>Pin everything, once</h5>
+      <p><code>[colab]</code> extras in <code>pyproject.toml</code> carry exact versions —
+      <code>spacy</code>, <code>transformers</code>, <code>torch</code>, the legal-NER wheel. Colab's
+      preinstalled versions change without warning and will break the spaCy wheel specifically. When you find
+      the combination that works, pin it and tell everyone.</p>
+    </div>
+    <div class="kv">
+      <h5>One paid seat is worth considering</h5>
+      <p>If the fine-tuning days get tight, a single Colab Pro subscription on one account buys longer
+      runtimes, better GPUs and background execution — the last of which means a job survives the browser
+      closing. One seat, one month, for the person running P2 and P3. Everyone else stays free.</p>
+    </div>
+  </div>
+  <div class="note f">
+    <h5>Three failure modes that will actually happen to you</h5>
+    <p><b>Two people write the same run folder</b> and silently interleave rows. Prevented by initials in the
+    run id. <b>Someone's Drive fills up</b> because they left three copies of VeRi-776 in
+    <code>MyDrive/</code>. Prevented by the storage budget in §08 — raw pixels never touch Drive.
+    <b>A notebook works for one person and not another</b> because the first person hand-installed a package
+    in their session. Prevented by putting every dependency in <code>pyproject.toml</code> and nowhere else.</p>
+  </div>
+</section>
+<section id="graphdb">
+  <div class="shead"><span class="num">11</span><h2>Graph schema and the queries that matter</h2></div>
+  <div class="prose"><p>Seven node labels, seven edge types, and three properties that appear on
+  <em>everything</em>: <code>source_ref</code>, <code>confidence</code>, <code>provenance</code>.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Node</th><th class="w">Properties</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td class="m">:Person</td><td class="m">person_id, name, aliases[], status, district, risk_score, community, betweenness, pagerank, kpp_neg, n_sources</td><td><code>status ∈ {Known, Unknown}</code>; name may be <code>"Unknown"</code></td></tr>
+      <tr><td class="m">:Phone</td><td class="m">phone_number, imei_seen[], first_seen, last_seen</td><td>never partial — a phone with 9 digits is not a node</td></tr>
+      <tr><td class="m">:Vehicle</td><td class="m">vehicle_id, plate_number, plate_status, colour, type, reid_cluster</td><td><code>plate_number</code> is <code>"Unknown"</code> whenever the gate abstained</td></tr>
+      <tr><td class="m">:Location</td><td class="m">location_id, kind ∈ {tower, camera, address}, lat, lon, label, load_index</td><td><code>load_index</code> feeds co-location lift</td></tr>
+      <tr><td class="m">:Organisation</td><td class="m">org_id, name, type</td><td>—</td></tr>
+      <tr><td class="m">:FIR</td><td class="m">fir_id, station, date, crime_type, ipc_sections[], bns_sections[], text_ref</td><td><code>text_ref</code> points at the raw narrative for click-through</td></tr>
+      <tr><td class="m">:Account</td><td class="m">account_id, bank, holder_ref, risk_flags[]</td><td>from the SAML-D graft</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table>
+    <thead><tr><th>Edge</th><th class="w">Carries</th><th>Built from</th></tr></thead>
+    <tbody>
+      <tr><td class="m">CALLED</td><td class="m">ts, duration_s, tower_id</td><td>04_cdr_calls</td></tr>
+      <tr><td class="m">CO_LOCATED</td><td class="m">location_id, window, observed, expected, lift</td><td>tower + camera co-presence, lift-scored</td></tr>
+      <tr><td class="m">ASSOCIATED_WITH</td><td class="m">fir_id, relation_confidence, evidence_span</td><td>03b_fir_relations — <b>model output, not co-occurrence</b></td></tr>
+      <tr><td class="m">TRANSACTED_WITH</td><td class="m">txn_id, amount_inr, ts, channel, saml_typology</td><td>05_txn_edges</td></tr>
+      <tr><td class="m">SEEN_AT</td><td class="m">camera_id, ts, reid_similarity, plate_status</td><td>06_sightings + Re-ID clusters</td></tr>
+      <tr><td class="m">USES / OWNS</td><td class="m">since, evidence_span</td><td>relations + CDR subscriber linkage</td></tr>
+      <tr><td class="m">MEMBER_OF</td><td class="m">role, fir_id</td><td>relations + covert-network layers</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>The evidence path query — this is what makes the Evidence Layer feel real</h4>
+  <div class="code"><div class="cap"><span>cypher/evidence_paths.cypher</span><button type="button">copy</button></div><pre>MATCH (a:Person {person_id: $pid})
+MATCH (b:Person) WHERE b.risk_score &gt;= 60 AND b &lt;&gt; a
+MATCH p = allShortestPaths((a)-[*..4]-(b))
+WHERE none(r IN relationships(p) WHERE type(r) = 'CO_LOCATED' AND r.lift &lt; 3.0)
+  AND all(r IN relationships(p) WHERE r.confidence &gt;= 0.6)
+RETURN [n IN nodes(p) | {id: n.person_id, label: labels(n)[0], name: n.name}] AS nodes,
+       [r IN relationships(p) | {type: type(r), ref: r.source_ref, conf: r.confidence}] AS rels,
+       length(p) AS hops
+ORDER BY hops ASC LIMIT 5;</pre></div>
+  <div class="prose"><p>Note the two filters. Excluding weak co-location edges stops the graph from
+  connecting everyone through a busy railway-station tower, and the confidence floor stops a low-confidence
+  model guess from becoming a link in an evidentiary chain. Without them, <code>allShortestPaths</code> will
+  cheerfully tell you every person in the city is two hops from every other one.</p></div>
+
+  <h4>Structuring detection as a graph motif</h4>
+  <div class="code"><div class="cap"><span>cypher/structuring.cypher · $T = the reporting threshold in ₹</span><button type="button">copy</button></div><pre>MATCH (s:Account)-[t:TRANSACTED_WITH]-&gt;(d:Account)
+WHERE t.amount_inr &gt;= $T * 0.85 AND t.amount_inr &lt; $T
+WITH s, d, collect(t.ts) AS stamps, collect(t.txn_id) AS refs, count(*) AS n
+WHERE n &gt;= 3
+  AND duration.inDays(apoc.coll.min(stamps), apoc.coll.max(stamps)).days &lt;= 7
+RETURN s.account_id, d.account_id, n, refs,
+       'structuring' AS detector, n AS statistic, 3 AS threshold;</pre></div>
+  <div class="prose"><p>Three transfers of ₹8.6–9.9 lakh in one week between the same pair, when the
+  reporting threshold is ₹10 lakh, is not a coincidence. Expressing this as a motif rather than a model score
+  means you can show the judge the rule and the rows it fired on — which is far more persuasive than a
+  probability.</p></div>
+</section>
+<section id="analytics">
+  <div class="shead"><span class="num">12</span><h2>Analytics and the risk model</h2></div>
+
+  <h3>Key players, not just centrality</h3>
+  <div class="prose">
+    <p>Everyone computes degree, betweenness, eigenvector and PageRank. Compute those — but the covert-network
+    literature that CAVIAR and Noordin Top come from uses something better, and using it is how you
+    demonstrate you read the field rather than the tutorial.</p>
+    <ul>
+      <li><b>KPP-Neg (fragmentation)</b> — for each node, remove it and measure how much the network breaks
+      apart. The nodes whose removal fragments the network most are the ones an investigator should target,
+      and this is precisely the question a disruption operation asks. Report it as your primary key-player
+      metric.</li>
+      <li><b>KPP-Pos (reach)</b> — the smallest set of nodes that reaches the most of the network within
+      k hops. Different question, different answer, both useful.</li>
+      <li><b>Articulation points and bridges</b> — exact, cheap, and immediately meaningful: remove this one
+      person and these two groups can no longer talk.</li>
+      <li><b>Burt's constraint</b> — low constraint means a broker spanning structural holes. Your demo's
+      hidden suspect should be exactly this: unremarkable by degree, extraordinary by brokerage.</li>
+      <li><b>Per-layer and fused centrality</b> — compute each metric separately on the CALLED, TRANSACTED and
+      ASSOCIATED layers, then on a weighted union. Someone central in money but peripheral in communication is
+      a specific and recognisable role, and saying that out loud is what "multi-relational" actually buys you.</li>
+    </ul>
+    <p>Validate against the record: CAVIAR's published analysis identifies which actors the real investigation
+    treated as central, and how that changed across the eleven phases. Recall@10 against that list is a
+    citation-backed number, not a self-graded one.</p>
+  </div>
+
+  <h3>Six anomaly detectors</h3>
+  <div class="prose"><p>Every one of them emits a statistic and a threshold, never a bare flag. "Flagged"
+  is not evidence; "47 calls in 12 days against a 30-day baseline of 1.2 per day" is.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Detector</th><th class="w">Rule</th><th>Emits</th></tr></thead>
+    <tbody>
+      <tr><td><b>Co-location lift</b><br><span class="chip a">drives the demo</span></td>
+        <td>For a pair (A,B) at location <em>l</em> in window <em>w</em>: <code>lift = observed / (p(A@l,w) · p(B@l,w) · N)</code>. Flag when <code>lift ≥ 5</code> and <code>observed ≥ 4</code>.</td>
+        <td class="m">lift, observed, expected, location, windows[]</td></tr>
+      <tr><td><b>Structuring</b></td>
+        <td>≥ 3 transfers in 7 days, each in <code>[0.85T, T)</code> where T is the reporting threshold, same source→destination pair.</td>
+        <td class="m">n, amounts[], window_days, txn_refs[]</td></tr>
+      <tr><td><b>Rapid pass-through</b></td>
+        <td>Account receives X and forwards ≥ 0.9X to a different party within 24 h. Chains of length ≥ 3 are reported as layering.</td>
+        <td class="m">chain[], retention_ratio, hours, txn_refs[]</td></tr>
+      <tr><td><b>Call burst</b></td>
+        <td>Per-dyad daily count exceeds <code>μ + 3σ</code> of that dyad's own 30-day baseline, with an absolute floor of 5 calls so quiet pairs do not trip on noise.</td>
+        <td class="m">count, baseline_mu, baseline_sigma, days</td></tr>
+      <tr><td><b>Dormant reactivation</b></td>
+        <td>Dyad silent ≥ 21 days, then ≥ 3 calls inside 48 h. Especially interesting within 7 days of an FIR date.</td>
+        <td class="m">silence_days, burst_count, nearest_fir</td></tr>
+      <tr><td><b>Fan-in / fan-out</b></td>
+        <td>In-degree ≥ 8 with out-degree ≤ 2 over 14 days is a collector; the reverse is a distributor.</td>
+        <td class="m">in_degree, out_degree, role, window</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">
+    <h5>Why co-location lift and not co-location count</h5>
+    <p>Two people at Dadar station at 18:00 is not a connection; two people at the same residential tower at
+    02:00 on four separate nights is. Raw co-presence counts make every commuter a suspect, which is both bad
+    engineering and a real civil-liberties failure. Normalising by each party's independent probability of
+    being at that location fixes it, costs nothing, and is a thirty-second explanation that will land with a
+    technical judge.</p>
+  </div>
+  <h3>The risk model, in full</h3>
+  <div class="prose">
+    <p>Additive, capped, per-feature, auditable. Every point on the score traces to a row in a file. The
+    weights are <em>fitted</em> — a logistic regression against the hidden key players chooses them — and then
+    <em>published</em> as integer point values, so the model is learned but the arithmetic is readable. An
+    investigator can check your work with a pen.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Signal</th><th>Source type</th><th class="w">Contribution</th><th class="n">Cap</th></tr></thead>
+    <tbody>
+      <tr><td>Named in FIRs</td><td class="m">FIR</td><td class="m">6 · log₂(1 + n_firs)</td><td class="n">18</td></tr>
+      <tr><td>Betweenness ≥ 90th percentile</td><td class="m">graph</td><td class="m">12, scaled linearly from the 90th to the 99th</td><td class="n">12</td></tr>
+      <tr><td>PageRank ≥ 90th percentile</td><td class="m">graph</td><td class="m">8, same scaling</td><td class="n">8</td></tr>
+      <tr><td>KPP-Neg fragmentation ≥ 0.05</td><td class="m">graph</td><td class="m">10</td><td class="n">10</td></tr>
+      <tr><td>Bridge between ≥ 2 communities</td><td class="m">graph</td><td class="m">6</td><td class="n">6</td></tr>
+      <tr><td>AML-flagged inbound value</td><td class="m">finance</td><td class="m">4 · log₁₀(₹ / 10,000)</td><td class="n">16</td></tr>
+      <tr><td>Structuring or pass-through detected</td><td class="m">finance</td><td class="m">10 per distinct typology</td><td class="n">10</td></tr>
+      <tr><td>Call burst with another flagged person</td><td class="m">comms</td><td class="m">8</td><td class="n">8</td></tr>
+      <tr><td>Co-location lift ≥ 5 with a flagged person</td><td class="m">comms / camera</td><td class="m">8</td><td class="n">8</td></tr>
+      <tr><td>Linked vehicle at ≥ 2 incident locations</td><td class="m">camera</td><td class="m">10</td><td class="n">10</td></tr>
+      <tr><td><b>Maximum</b></td><td class="m"></td><td class="m">sum, clipped</td><td class="n"><b>100</b></td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="kv">
+      <h5>The corroboration rule</h5>
+      <p>Fewer than <b>two independent source types</b> — FIR, comms, finance, camera, graph — and the person
+      gets no score at all. The UI shows <code>"Insufficient evidence"</code>, not a number. A single loud
+      signal is a lead to check, not a Potential Suspect, and this rule is what stops one noisy CDR pattern
+      from ruining someone's week.</p>
+      <p>Measure the false positives it removes on the ground-truth world. That delta is a slide.</p>
+    </div>
+    <div class="kv">
+      <h5>What is deliberately not a feature</h5>
+      <p>Name, surname, religion, caste, community, region of origin, language, and anything correlated with
+      them. The feature vector is an explicit allowlist and a test asserts the model's inputs equal it exactly.</p>
+      <p>This is not decoration. A risk model that can learn "people with this surname score higher" is a
+      liability, and being able to state that yours structurally cannot is worth more in the Q&amp;A than
+      another two points of recall.</p>
+    </div>
+    <div class="kv">
+      <h5>Caps exist to stop single-source domination</h5>
+      <p>Without them, a person named in nine FIRs scores 60 on FIR count alone and the network signal never
+      matters. The caps force the score to be a statement about corroboration across sources — which is what
+      the whole system is for.</p>
+    </div>
+    <div class="kv">
+      <h5>Score provenance is a required object</h5>
+      <p><code>contributions: [{feature, raw_value, points, source_refs[]}]</code>. The UI renders it as a
+      waterfall: 100 at the top, each contribution as a labelled band, each band clickable to its records.
+      "78/100" alone is exactly the output the problem statement forbids.</p>
+    </div>
+  </div>
+</section>
+<section id="evidence">
+  <div class="shead"><span class="num">13</span><h2>The Evidence Layer</h2></div>
+  <div class="prose">
+    <p>The problem statement's example output is a paragraph of plain English. The engineering question is how
+    you produce that paragraph without ever letting a model invent a fact. The answer: <b>every sentence is
+    rendered from a typed fact by a fixed template, and a fact with no <code>source_ref</code> cannot exist.</b></p>
+  </div>
+  <div class="code"><div class="cap"><span>14_evidence.jsonl · one record</span><button type="button">copy</button></div><pre>{
+  "person_id": "P-2048",
+  "display_name": "Ramesh Kumar",
+  "risk_score": 78,
+  "n_source_types": 4,
+  "items": [
+    {"template": "fir_involvement",
+     "facts": {"n": 3, "crime_types": ["theft"], "fir_ids": ["FIR-2026-0104","FIR-2026-0142","FIR-2026-0187"]},
+     "source_refs": ["01_fir_docs.jsonl#FIR-2026-0104:311-324", "..."],
+     "points": 12, "confidence": 0.94},
+
+    {"template": "call_volume_with_flagged",
+     "facts": {"calls": 47, "days": 12, "counterparties": ["P-0417","P-1902"], "baseline_per_day": 1.2},
+     "source_refs": ["12_anomalies.jsonl#anom-0331"], "points": 8, "confidence": 0.88},
+
+    {"template": "vehicle_colocation",
+     "facts": {"plate": "MH-12-AB-1234", "plate_status": "read", "location": "CAM-07 Kalyan Rd",
+               "date": "2026-08-14", "reid_similarity": 0.91, "distance_to_incident_m": 240},
+     "source_refs": ["06_sightings.jsonl#s-04412"], "points": 10, "confidence": 0.91},
+
+    {"template": "aml_inbound",
+     "facts": {"total_inr": 840000, "n_txns": 6, "typology": "structuring", "window_days": 9},
+     "source_refs": ["12_anomalies.jsonl#anom-0118", "05_txn_edges.parquet#t-77120"],
+     "points": 14, "confidence": 0.79}
+  ],
+  "paths": [{"to": "P-0417", "hops": 2, "via": ["CALLED","CO_LOCATED"], "refs": ["..."]}],
+  "narrative": "Flagged as a Potential Suspect on four independent evidence types. ...",
+  "disclaimer": "Prioritisation only. Not a determination of guilt."
+}</pre></div>
+  <div class="grid2">
+    <div class="kv">
+      <h5>Templates, not generation</h5>
+      <p><code>evidence/templates.py</code> holds one function per template. It receives typed facts and
+      returns a sentence. A missing fact means the sentence is <b>omitted</b>, never hedged — there is no
+      "possibly" or "approximately" path in the code, because those words are how a prototype starts lying.</p>
+    </div>
+    <div class="kv">
+      <h5>If you want an LLM to smooth the prose</h5>
+      <p>Allowed, with one guard: extract every entity, number and date from the LLM's output, diff it against
+      the input facts, and reject the rewrite if the sets differ. That is a twenty-line hallucination firewall
+      and it converts a risk into a talking point. Without it, do not use an LLM here at all — the templates
+      are already good enough.</p>
+    </div>
+    <div class="kv">
+      <h5>Click-through is the feature</h5>
+      <p>Every <code>source_ref</code> resolves through <code>GET /raw/{ref}</code> to the actual record: the
+      FIR with the exact sentence highlighted at its character offsets, the CDR rows, the transaction chain as
+      a flow diagram, the camera crop with its similarity score. This loop — claim → source → raw record — is
+      the single most convincing thing in your demo, and it is why <code>source_ref</code> is mandatory
+      everywhere from Day 1.</p>
+    </div>
+    <div class="kv">
+      <h5>Absence is reported too</h5>
+      <p>The record states what was <em>not</em> found: no financial records located, plate unreadable at both
+      sightings, no FIR involvement. An investigator needs to know the difference between "clean" and "we have
+      no data", and no competing submission will show them that distinction.</p>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <div class="shead"><span class="num">14</span><h2>Backend API</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>Route</th><th class="w">Returns</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="m">POST /runs/load</td><td>loads a run folder or bundle, runs ER, reloads Neo4j</td><td class="m">async, progress over WebSocket</td></tr>
+      <tr><td class="m">GET /suspects</td><td>ranked Potential Suspects with score, n_source_types, top contributions</td><td class="m">?min_score= &amp;community= &amp;limit=</td></tr>
+      <tr><td class="m">GET /suspects/{id}/evidence</td><td>the full Evidence Layer record</td><td class="m">must return in &lt;150 ms</td></tr>
+      <tr><td class="m">GET /entities/{id}</td><td>node attributes, resolution provenance, contributing records</td><td class="m">any label</td></tr>
+      <tr><td class="m">GET /entities/{id}/timeline</td><td>every dated event touching this entity, ordered</td><td class="m">drives the inspector timeline</td></tr>
+      <tr><td class="m">GET /graph/subgraph</td><td>nodes + edges for the canvas</td><td class="m">?root= &amp;hops= &amp;types= &amp;from= &amp;to= &amp;min_conf=</td></tr>
+      <tr><td class="m">GET /graph/paths</td><td>up to 5 shortest filtered paths between two entities</td><td class="m">the "how are these two connected" answer</td></tr>
+      <tr><td class="m">GET /communities</td><td>community list with size, cohesion, top members, dominant edge type</td><td class="m">—</td></tr>
+      <tr><td class="m">GET /anomalies</td><td>detector rows with statistic, threshold, subjects, refs</td><td class="m">?detector= &amp;since=</td></tr>
+      <tr><td class="m">GET /er/queue</td><td>pending merge candidates with feature values and both records side by side</td><td class="m">investigator-in-the-loop</td></tr>
+      <tr><td class="m">POST /er/queue/{pair}</td><td>accept or reject a merge; graph updates; decision is audited</td><td class="m">the only human write path</td></tr>
+      <tr><td class="m">GET /raw/{ref}</td><td>the source record behind any <code>source_ref</code>, with span offsets</td><td class="m">powers all click-through</td></tr>
+      <tr><td class="m">POST /extract/adhoc</td><td>paste FIR text → entities + relations, no persistence</td><td class="m">ONNX int8, CPU, offline. The Q&amp;A trick.</td></tr>
+      <tr><td class="m">POST /export/{id}</td><td>case file as PDF or JSON, every ref resolved, disclaimer on the cover</td><td class="m">—</td></tr>
+      <tr><td class="m">GET /eval/ledger</td><td>the metrics table, live from the current run</td><td class="m">the UI's Evaluation tab</td></tr>
+      <tr><td class="m">WS /ws/jobs/{id}</td><td>pipeline progress events</td><td class="m">nice to have, not load-bearing</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note f">
+    <h5>This API must not be open, even for a demo</h5>
+    <p>It serves person-level intelligence records. Bind <code>127.0.0.1</code> only. Require a bearer token
+    on every route including reads. Two roles: <code>analyst</code> reads, <code>supervisor</code> may accept
+    merges and export. And keep an <b>append-only audit log</b> of every request — actor, route, entity id,
+    timestamp — because in a real deployment "who looked up whom" is the thing an oversight body asks for
+    first. Build it on D3; it takes an hour then and a bad afternoon later.</p>
+    <p>If you must expose it for a remote demo, use an SSH tunnel or <code>cloudflared</code> with the token
+    still enforced. Do not bind <code>0.0.0.0</code> on conference Wi-Fi.</p>
+  </div>
+</section>
+<section id="ui">
+  <div class="shead"><span class="num">15</span><h2>Investigator dashboard</h2></div>
+  <div class="prose">
+    <p>React + Vite + TypeScript. <b>Cytoscape.js</b> with the <code>fcose</code> layout for the canvas —
+    it handles typed multigraphs, per-edge-type styling and compound nodes properly, which sigma.js and
+    force-graph do not. Only reach for sigma.js if you exceed ~4,000 visible nodes, and you should not, because
+    the canvas should never show the whole graph.</p>
+    <h4>Layout</h4>
+    <ul>
+      <li><b>Left — filters as layers.</b> One toggle per edge type, a confidence floor slider, a risk-score
+      floor, a community selector, and the date range. Toggling <code>TRANSACTED_WITH</code> off and watching
+      the network reorganise is the clearest possible demonstration of what "multi-relational" means.</li>
+      <li><b>Centre — the canvas.</b> Node size by risk, node colour by community, ring by
+      <code>status</code> (Known / Unknown), icon by label. Edge style per relation type — solid for calls,
+      dashed for co-location, thick for money. Default view is the <b>top suspect's 2-hop ego network</b>, not
+      1,400 nodes; the full graph is a deliberate click away.</li>
+      <li><b>Right — the Entity Inspector.</b> Four tabs: Overview · <b>Evidence Layer</b> · Timeline ·
+      Raw Records. The Evidence Layer tab renders the score as a waterfall of contributions, each band
+      clickable to its source records.</li>
+      <li><b>Top — search, Potential Suspects drawer, alerts.</b> The ranked list must be reachable in one
+      click from anywhere; it is the answer to "so what do I do with this?"</li>
+    </ul>
+    <h4>The four views that differentiate you</h4>
+  </div>
+  <div class="grid2">
+    <div class="kv">
+      <h5>Confidence Lens</h5>
+      <p>A single toggle. Community colours drop away and the graph recolours by <code>provenance</code> and
+      <code>confidence</code>: <b>solid</b> for facts read directly from a source record, <b>hatched</b> for
+      model inference, <b>grey outline</b> for <code>Unknown</code>. Edge opacity tracks confidence.</p>
+      <p>What it says to a judge: we show the analyst which parts of this picture are evidence and which are
+      the machine's opinion. That is the single most important thing an intelligence tool can tell its user,
+      and almost nobody builds it.</p>
+    </div>
+    <div class="kv">
+      <h5>Time slider over the real phases</h5>
+      <p>A scrubber across CAVIAR's eleven two-month phases. Dragging it replays the network's actual
+      evolution — actors entering, a hub being removed after a seizure, the structure reorganising around the
+      gap. This is real data doing something visceral on screen, which is exactly the kind of moment that wins
+      a five-minute pitch.</p>
+    </div>
+    <div class="kv">
+      <h5>Resolution review queue</h5>
+      <p>Two records side by side, the feature values that drove the match, the model's probability, and
+      Accept / Reject / Skip. Every decision is audited. This is the concrete implementation of
+      "investigator-in-the-loop" — a claim every team will make and only you will be able to show.</p>
+    </div>
+    <div class="kv">
+      <h5>Evaluation tab</h5>
+      <p>The evaluation ledger from §02, rendered live from <code>GET /eval/ledger</code>. Metric, dataset,
+      target, achieved. Put it in the product, not just the deck: a tool that reports its own accuracy reads
+      as engineering, and it pre-empts the "how do you know it works" question before it is asked.</p>
+    </div>
+  </div>
+  <div class="prose">
+    <h4>Non-negotiable interface details</h4>
+    <ul>
+      <li>A persistent header strip: <b>"Potential Suspects — prioritisation only. Not a determination of
+      guilt."</b> Always visible, never dismissible.</li>
+      <li><code>Unknown</code> renders as a distinct grey chip with a tooltip naming <em>why</em> it is unknown
+      (plate unreadable, name not extracted, no record). Never a blank cell — a blank looks like a bug and
+      hides a decision.</li>
+      <li>Scores appear only alongside their contribution breakdown. A bare "78" is not allowed to exist in
+      the UI, enforced by making the score component require the contributions prop.</li>
+      <li>Keyboard navigation on the canvas — arrow keys to move between neighbours, Enter to inspect. Graph
+      UIs are usually unusable without a mouse; fixing that is fifteen minutes and it is an accessibility
+      requirement, not a nicety.</li>
+      <li>Dark and light both, tested. Judges' rooms have projectors that wash out dark themes.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="shead"><span class="num">16</span><h2>The five-minute demo</h2></div>
+  <div class="prose">
+    <p>Design the demo before you build the product, and design the <em>discovery</em> into the ground-truth
+    world in P1. The story below only works if the hidden broker exists in the data — so plant them on Day 1.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Time</th><th class="w">On screen</th><th>What you say</th></tr></thead>
+    <tbody>
+      <tr><td class="m">0:00<br>0:45</td>
+        <td>The raw inputs, as files. 240 FIR documents, 212,000 CDR rows, 180,000 transactions, 4,800 camera frames. Scroll them.</td>
+        <td>"This is one district's intelligence for one month. Five formats, four systems, zero connections between them. An investigator has to hold all of this in their head."</td></tr>
+      <tr><td class="m">0:45<br>1:30</td>
+        <td>One click. The graph assembles — layout runs live, communities colour in.</td>
+        <td>"Sixty seconds. Every entity extracted, resolved and connected. Four thousand nodes, four hundred thousand relationships."</td></tr>
+      <tr><td class="m">1:30<br>2:20</td>
+        <td>The ranked Potential Suspects list. Open #1 briefly — the obvious one, named in six FIRs. Then open <b>#3: a person named in zero FIRs.</b></td>
+        <td>"Number one you would have found yourself. Number three is the point. He is in no FIR. He makes few calls. He has the highest brokerage score in the network — he is the only link between two groups that never speak to each other directly."</td></tr>
+      <tr><td class="m">2:20<br>3:20</td>
+        <td>Evidence Layer. Read the four bullets. Click each one — the FIR opens with the sentence highlighted, the CDR rows appear, the money chain renders as a flow, the camera crop shows a 0.91 similarity match.</td>
+        <td>"Four independent sources. And every sentence here is one click from the record it came from. Nothing in this panel was generated — it was assembled."</td></tr>
+      <tr><td class="m">3:20<br>4:10</td>
+        <td><b>Confidence Lens on.</b> The graph recolours. Solid, hatched, grey.</td>
+        <td>"AI in an investigation has one fatal failure mode: confident invention. So we separate the two. Solid is read from a record. Hatched is our model's inference. Grey is Unknown — and Unknown stays Unknown; we never fill a blank. This plate was unreadable at both sightings, and we say so."</td></tr>
+      <tr><td class="m">4:10<br>5:00</td>
+        <td>Evaluation tab. The ledger. Then the standing-orders panel.</td>
+        <td>"We can quote our own accuracy because we rebuilt a real trafficking network as an Indian case file and measured how much we put back. Entity resolution 0.87. Key-player recall on the real CAVIAR network, 0.7, against the actors the actual investigation targeted. And two independent sources minimum, or we don't flag anyone at all."</td></tr>
+      <tr><td class="m">Q&amp;A</td>
+        <td>Paste a fresh FIR paragraph into the ad-hoc box. Entities appear in about four seconds; new nodes attach to the graph.</td>
+        <td>"That ran on this laptop, on the CPU, with the Wi-Fi off."</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note v">
+    <h5>Why this beats the field</h5>
+    <p>Most submissions for this problem statement will show a graph and a list. Three things here are hard to
+    copy in the remaining days: a discovery no manual analysis would produce, a claim-to-record click-through on
+    every sentence, and real accuracy numbers against a real published criminal network. The first is
+    storytelling, the second is the <code>source_ref</code> discipline from Day 1, and the third is the
+    ground-truth world. All three are decided in the first three days, not the last three.</p>
+  </div>
+</section>
+<section id="risks">
+  <div class="shead"><span class="num">17</span><h2>Risk register</h2></div>
+  <div class="prose"><p>Each risk has a trigger date — the day you stop hoping and execute the mitigation.
+  Put those dates in the shared calendar on Day 0.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Risk</th><th class="w">Mitigation</th><th>Trigger</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sev hi"></span><b>Entity resolution underperforms and the graph is nonsense</b><br>
+        <span style="font-size:12px;color:var(--ink2)">The most likely single point of failure. A bad merge poisons every downstream number.</span></td>
+        <td>Deterministic rules alone already get you most of the way at demo scale. Ship rules-plus-review-queue and present the queue as the feature it genuinely is. Assert max cluster size 8 from the first run.</td><td class="m">D8</td><td class="m">D</td></tr>
+      <tr><td><span class="sev hi"></span><b>VeRi-776 access never arrives</b></td>
+        <td>DINOv2 zero-shot baseline built on D2 so P3 was never blocked. Report the baseline honestly, on your own rendered sightings, and state the dataset request in the deck. An honest baseline costs you two points; a fabricated benchmark costs you the round.</td><td class="m">D6</td><td class="m">C</td></tr>
+      <tr><td><span class="sev hi"></span><b>Free Colab GPU unavailable during the fine-tuning window</b></td>
+        <td>Six accounts across Colab and Kaggle is ~180 GPU-hours a week; the fine-tunes need under three. Kaggle is the fallback and it queues rather than refusing. One Colab Pro seat if D7 looks tight.</td><td class="m">D7</td><td class="m">B</td></tr>
+      <tr><td><span class="sev md"></span><b>Rendered FIRs read as obviously synthetic</b></td>
+        <td>Write five entirely by hand first, read them aloud, then templatise from those. Vary sentence length, include the register's formulaic openings, and let some narratives be poorly written — real ones are.</td><td class="m">D3</td><td class="m">A</td></tr>
+      <tr><td><span class="sev md"></span><b>The graph canvas is an unreadable hairball</b></td>
+        <td>Never default to the full graph. Ego networks, edge-type filters, and a confidence floor. If it still reads badly at D12, drop to a 400-node curated subgraph for the demo and keep the full graph behind a button.</td><td class="m">D12</td><td class="m">F</td></tr>
+      <tr><td><span class="sev md"></span><b><code>main</code> broken for days without anyone noticing</b></td>
+        <td>Rotating integration owner, 21:00 nightly <code>make verify</code>, results posted to the group. Not optional and not delegable.</td><td class="m">daily</td><td class="m">rotating</td></tr>
+      <tr><td><span class="sev md"></span><b>SAML-D metrics look implausibly good</b></td>
+        <td>You have leakage. Split by account, not by row, and never let the same account appear in train and test. Report PR-AUC and precision@500, not ROC-AUC.</td><td class="m">D11</td><td class="m">D</td></tr>
+      <tr><td><span class="sev lo"></span><b>Notebook merge conflicts destroy work</b></td>
+        <td><code>nbstripout</code> on Day 0, one owner per notebook, under 20 lines each. If it happens anyway, take the other person's version and re-paste your three lines.</td><td class="m">D0</td><td class="m">all</td></tr>
+      <tr><td><span class="sev lo"></span><b>Drive fills up mid-run</b></td>
+        <td>Storage budget in §08. Weekly prune to the last eight runs. Raw image datasets never touch Drive.</td><td class="m">D9</td><td class="m">A</td></tr>
+      <tr><td><span class="sev lo"></span><b>Demo fails on stage</b></td>
+        <td>Offline dry run on D13. Four timed rehearsals on the demo laptop. A 90-second screen capture in the deck as the fallback, and rehearse switching to it without commentary.</td><td class="m">D13</td><td class="m">F</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="ethics">
+  <div class="shead"><span class="num">18</span><h2>Ethics, law, and what you say when asked</h2></div>
+  <div class="prose">
+    <p>You are building a tool that ranks people by suspicion. Treat that seriously — not because it scores
+    points, though it does, but because the design decisions that make it defensible are the same ones that
+    make it accurate.</p>
+    <ul>
+      <li><b>No real personal data, at any point.</b> Every identity in the system is synthetic. The
+      benchmark networks are published academic datasets of historical, adjudicated cases. Nothing in the repo,
+      the artifacts or the demo refers to a living identifiable person. This also means you can publish the
+      whole thing, which most teams working on this problem statement cannot.</li>
+      <li><b>DPDP Act 2023 posture, stated in one slide.</b> Purpose limitation — the system serves
+      investigation prioritisation and nothing else. Data minimisation — only fields with an investigative
+      purpose are ingested. Storage limitation — retention policy on case data. Accountability — the audit log.
+      You are not claiming compliance for a prototype; you are showing you know what compliance would require.</li>
+      <li><b>Human decision authority.</b> No score triggers an action. No merge is irreversible. Every
+      finding is a prioritisation, and the interface says so permanently.</li>
+      <li><b>Contestability.</b> Because every claim carries a <code>source_ref</code>, a person's flag can be
+      examined and rebutted fact by fact. An unexplainable score cannot be contested, which in a
+      law-enforcement context is a design defect, not a limitation.</li>
+      <li><b>No protected attributes in the model.</b> Enforced by an allowlist test, as in §00.</li>
+      <li><b>Audit log of access, not just of changes.</b> "Who looked up whom" is the question oversight
+      bodies ask first.</li>
+      <li><b>Stated limits.</b> Say them before you are asked: this is a prototype validated on synthetic and
+      benchmark data; deployment on real records would require legal authority, an accuracy audit on real
+      data, oversight, and a redress mechanism. Naming your limits is what makes the rest of your claims
+      credible.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="calendar">
+  <div class="shead"><span class="num">19</span><h2>Calendar</h2></div>
+  <div class="prose"><p>September 2026. Amber = a gate closes. Red = submission.</p></div>
+  <div class="cal">
+    <div class="h">Mon</div><div class="h">Tue</div><div class="h">Wed</div><div class="h">Thu</div>
+    <div class="h">Fri</div><div class="h">Sat</div><div class="h">Sun</div>
+    <div class="day off"><div class="dn">31 Aug</div></div>
+    <div class="day off"><div class="dn">1</div></div>
+    <div class="day"><div class="dn">2</div><div class="dt"><em>plan</em>read this, assign owners</div></div>
+    <div class="day mark"><div class="dn">3 · D0</div><div class="dt"><em>P0</em>setup · schema · stubs · VeRi email</div></div>
+    <div class="day mark"><div class="dn">4 · D1</div><div class="dt"><em>P0 gate</em>contract frozen · world starts</div></div>
+    <div class="day"><div class="dn">5 · D2</div><div class="dt"><em>P1 P2 P3 P7</em>NLP + vision + UI on stubs</div></div>
+    <div class="day"><div class="dn">6 · D3</div><div class="dt"><em>P1 gate</em>FIRs render · auth + audit</div></div>
+    <div class="day"><div class="dn">7 · D4</div><div class="dt"><em>P2 P3 P4</em>fine-tune · Re-ID · blocking</div></div>
+    <div class="day"><div class="dn">8 · D5</div><div class="dt"><em>P2 P3 P4</em>rules layer · plate gate</div></div>
+    <div class="day"><div class="dn">9 · D6</div><div class="dt"><em>P4</em>ER features + model</div></div>
+    <div class="day mark"><div class="dn">10 · D7</div><div class="dt"><em>P3 gate</em>vision numbers in the ledger</div></div>
+    <div class="day mark"><div class="dn">11 · D8</div><div class="dt"><em>P2 gate</em>NLP numbers · graph build starts</div></div>
+    <div class="day mark"><div class="dn">12 · D9</div><div class="dt"><em>P4 gate</em>B³ ≥ 0.85 · real data hits the UI</div></div>
+    <div class="day"><div class="dn">13 · D10</div><div class="dt"><em>P5 P6</em>Neo4j loaded · centrality</div></div>
+    <div class="day mark"><div class="dn">14 · D11</div><div class="dt"><em>P5 gate</em>anomaly detectors</div></div>
+    <div class="day"><div class="dn">15 · D12</div><div class="dt"><em>P6 P7</em>risk model · Confidence Lens</div></div>
+    <div class="day mark"><div class="dn">16 · D13</div><div class="dt"><em>P6 gate · offline run</em>Wi-Fi off, full demo</div></div>
+    <div class="day mark"><div class="dn">17 · D14</div><div class="dt"><em>freeze 18:00</em>evidence layer polish</div></div>
+    <div class="day"><div class="dn">18 · D15</div><div class="dt"><em>rehearse</em>deck · 90s capture · Q&amp;A owners</div></div>
+    <div class="day ship"><div class="dn">19 · D16</div><div class="dt"><em>submit</em>rehearse ×4 · submit</div></div>
+    <div class="day ship"><div class="dn">20 · D17</div><div class="dt"><em>deadline</em>buffer only</div></div>
+  </div>
+  <div class="note a">
+    <h5>If this is the idea-submission gate, not the build gate</h5>
+    <p>SIH runs idea submission first and the 36-hour finale later. This plan is written for the harder
+    reading — that you want a working system by 20 September. If 20 September is only the PPT, you still
+    win by following it: a submission with real screenshots and a populated evaluation ledger beats a
+    submission with mockups, and you arrive at the finale with the product already built. In that case treat
+    P0–P4 as mandatory before submission and let P5–P8 run into the finale window, where the 36-hour playbook
+    is simply §16 plus a fresh <code>make bundle</code>.</p>
+  </div>
+</section>
+
+<section id="done">
+  <div class="shead"><span class="num">20</span><h2>Definition of done</h2></div>
+  <div class="prose">
+    <p>Not "we built the thing". These, specifically, and you can check each one in under a minute.</p>
+    <ul>
+      <li>Seven standing-order tests pass in CI on <code>main</code>.</li>
+      <li><code>make world &amp;&amp; make graph &amp;&amp; make verify</code> runs clean from a fresh clone.</li>
+      <li>Every row of the evaluation ledger has a number, and each is at or above target — or has a written
+      one-line reason why not.</li>
+      <li>Zero nulls, zero empty strings and zero fabricated identifiers in any artifact file, asserted by test.</li>
+      <li>Every fact in every Evidence Layer record resolves through <code>GET /raw/{ref}</code> to a real
+      source record.</li>
+      <li>No Potential Suspect is shown with fewer than two independent source types.</li>
+      <li>The full demo runs with Wi-Fi off on the demo laptop, four times, under five minutes.</li>
+      <li>A person outside the team can find the top suspect, read why, and reach the FIR sentence unaided.</li>
+      <li>Deck, 90-second capture, and five assigned Q&amp;A owners.</li>
+      <li>Submitted on 19 September.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><b>Project Sutra</b> · build plan Rev A · 2 September 2026 · <em>sutra</em>: the thread. Rename it if you
+  find something better — but do it today, not on Day 12.</p>
+  <p style="margin-top:8px">Sources for every dataset claim, model name and platform limit in this document
+  are linked from <code>manifests/datasets.yaml</code>. Verify the two request-gated rows yourself before
+  relying on them.</p>
+</footer>
+</main>
+</div>
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var pre = b.closest('.code').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(function(){
+      var t = b.textContent; b.textContent = 'copied';
+      setTimeout(function(){ b.textContent = t; }, 1400);
+    });
+  });
+});
+var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+var byId = {};
+links.forEach(function(a){ byId[a.getAttribute('href').slice(1)] = a; });
+var obs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    var a = byId[e.target.id];
+    if (!a) return;
+    if (e.isIntersecting) { links.forEach(function(l){ l.classList.remove('on'); }); a.classList.add('on'); }
+  });
+}, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+document.querySelectorAll('section[id]').forEach(function(s){ obs.observe(s); });
+</script>
+

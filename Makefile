@@ -1,0 +1,31 @@
+PYTHON ?= .venv/bin/python
+PIP ?= .venv/bin/pip
+
+.PHONY: setup verify world world-smoke stub api ui clean-generated
+
+setup:
+	python3 -m venv .venv
+	$(PIP) install --upgrade pip
+	$(PIP) install -e ".[dev]"
+
+verify:
+	$(PYTHON) -m pytest -q
+
+world:
+	$(PYTHON) -m crimenet.synth.world --profile full --seed 260903
+
+world-smoke:
+	$(PYTHON) -m crimenet.synth.world --profile smoke --seed 260903
+
+stub:
+	PYTHONPATH=src $(PYTHON) scripts/build_stub_run.py
+
+api:
+	$(PYTHON) -m uvicorn crimenet.api.main:app --host 127.0.0.1 --port 8000 --reload
+
+ui:
+	python3 -m http.server 5173 --bind 127.0.0.1 -d dist
+
+clean-generated:
+	@echo "Generated runs are retained by default. Remove a specific run manually after review."
+
