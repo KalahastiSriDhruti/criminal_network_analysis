@@ -50,7 +50,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Balanced selection produced 4,800 images covering 1,200 vehicle identities, with one image per vehicle-camera pair and at most four cameras per vehicle.
 - OpenAI CLIP ViT-B/32 weights were downloaded in Colab; this is a frozen zero-training baseline that produces the required 512-dimensional embeddings.
 - A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format, and all 30 tests pass.
-- Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. Its returned fields are being inspected so the runner can support both API shapes without changing the embedding protocol.
+- Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
 
 ## Next actions
 
