@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` is at `88ff70a` (`Add reproducible VehicleX ReID runner`), following the five-digit VehicleX and Transformers compatibility fixes.
+- GitHub `main` includes `2f412bc` (`Add exact-span NER evaluation`) and `88ff70a` (`Add reproducible VehicleX ReID runner`), following the five-digit VehicleX and Transformers compatibility fixes.
 
 ### Drive bootstrap and datasets
 
@@ -52,6 +52,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format.
 - Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
 - A reusable `scripts/run_vehicle_reid.py` runner now owns archive extraction, balanced selection, CLIP embedding, artifact validation, cross-camera CMC@1, and append-only output writing; the notebook no longer needs scratch-only logic to be reproducible.
+- Prepared ignored Colab source bundle `sutra-colab-source-2f412bc.zip` (322 KB, SHA-256 `8046f40500e4df59a9c96707f785d8ad4d2cb1b80e5aadeac23987c27f145571`) inside the canonical project folder for the next T4 session.
 
 ### FIR entity extraction (B1)
 
