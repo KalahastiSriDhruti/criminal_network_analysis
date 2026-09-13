@@ -59,6 +59,8 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added a truth-isolated exact-span evaluator under `crimenet.eval` plus `scripts/evaluate_rule_ner.py`; inference packages do not import or read truth data.
 - On full run `2026-09-12_r03_syn`, the rule layer scored 408 true positives, 0 false positives, and 24 false negatives over 432 gold PHONE/VEHICLE spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`.
 - Every false negative is a deliberately digit-dropped phone number from the seeded noise plan; VEHICLE extraction had no false positives or false negatives.
+- Executed the append-only CPU B1 rule stage against all 240 FIRs in `2026-09-12_r03_syn`. It wrote 678 validated candidates to `02_ner_spans.jsonl` and 678 merged, source-linked mentions to `03_fir_entities.jsonl` inside the canonical run directory.
+- The B1 artifact SHA-256 values are `27b2ff4e4e2700a9f3bb466f06924cdcdc5f76bfdad71f4d77868ec1d4bd65c9` for `02_ner_spans.jsonl` and `9679aca2d45a7addc2689c02dfcd52fc7435a7642d331c1de9a6f76fb5f05247` for `03_fir_entities.jsonl`.
 - This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
 ## Next actions
@@ -66,7 +68,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 1. Resume C1 embedding on the T4 from the reusable repository runner when the Colab tab is available.
 2. Compute cross-camera CMC@1 and validate the `[N, 512]`, finite, L2-normalised artifact contract.
 3. Upload the float16 embedding matrix, ordered image IDs, and metrics JSON to Drive under `artifacts/vehiclex_clip_baseline`.
-4. Run the B1 FIR NER batch, merge model spans with deterministic rules, and store NLP artifacts in Drive.
+4. Upload the completed CPU B1 artifacts, then run InLegalNER in sentence mode, merge those model spans with the deterministic candidates, and store the combined NLP artifacts in Drive.
 5. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 6. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
 
