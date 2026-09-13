@@ -1,6 +1,6 @@
 # Sutra project context
 
-Last updated: 2026-09-13 (Asia/Kolkata)
+Last updated: 2026-09-14 (Asia/Kolkata)
 
 ## Purpose
 
@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `2f412bc` (`Add exact-span NER evaluation`) and `88ff70a` (`Add reproducible VehicleX ReID runner`), following the five-digit VehicleX and Transformers compatibility fixes.
+- GitHub `main` includes `38aea0a` (`Make C1 Colab run resumable`), following the exact-span NER evaluator, five-digit VehicleX parser fix, Transformers compatibility fix, and reproducible VehicleX ReID runner.
 
 ### Drive bootstrap and datasets
 
@@ -36,24 +36,25 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Uploaded 7 run files and 6 separated truth files to the approved Drive hierarchy.
 - The truth folder is intentionally separate from application inputs to prevent evaluation leakage.
 
+### Vehicle Re-ID baseline (C1)
+
+- Completed the reproducible C1 run on a Colab Tesla T4 with `transformers==4.57.6` and CUDA enabled.
+- The input was the checksum-verified Drive copy of VehicleX `VeRi_ReID_Simulation.zip`: 628,762,581 bytes, MD5 `a3a73caeabfa46faab4ba5c72b36be5b`.
+- VehicleX contained 75,516 images. The deterministic balanced selection used 4,800 images from 1,200 vehicle identities, one image per vehicle-camera pair and at most four cameras per vehicle.
+- The frozen zero-training model was `openai/clip-vit-base-patch32`, producing a finite float16 embedding matrix with shape `[4800, 512]`; maximum absolute L2-norm error was `0.00021338463`.
+- Measured cross-camera CMC@1 was `0.11479166666666667`: 551 correct queries out of 4,800 eligible queries. This is a VehicleX fallback result, not a VeRi-776 result.
+- Reproduced the run from source bundle commit `38aea0a`; bundle SHA-256 was `58f6b3aa8bd4bc890e56891814dc416f1e974d240fb47087cc8d7adf3feb93c5`.
+- Uploaded and Drive-verified the append-only artifact folder `artifacts/vehiclex_clip_baseline` (folder ID `1c5PQ8oCe0Kn9Rt5TBjv2llXjZw7wa7Ko`):
+  - `vehiclex_clip_baseline_embed.npy` — 4,915,328 bytes, SHA-256 `a311e479f00cb72bc44d83bf47097c734ab0d3490ded490aa761ac49f6d79f97`, Drive file ID `1_Wqy_O-GOd5zGZ7WFAfrAR99dVUSeWv5`.
+  - `vehiclex_clip_baseline_ids.json` — 101,174 bytes, SHA-256 `b5fec2df5cca782875f25ef5b9155cfc1f28c12d91a3025c85182bbff7ef127b`, Drive file ID `1sIMsbtzOJ-MWRc3zg2JAUYVe-vBFgBqA`.
+  - `vehiclex_clip_baseline_metrics.json` — 340 bytes, SHA-256 `c490378f584bb8bf978be19dfc7394089c372509bffe93c6612eaf974a011824`, Drive file ID `16ScVsEjjurX7JOGRYdwdi-A_AySRD0PU`.
+
 ### Validation
 
 - Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 33 passed.
-- Colab is connected to a Tesla T4 and CUDA is available.
+- The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
-
-### Vehicle Re-ID baseline (C1)
-
-- VehicleX downloaded from the approved Drive location and extracted in the current Colab runtime.
-- Archive contains 75,516 images.
-- Balanced selection produced 4,800 images covering 1,200 vehicle identities, with one image per vehicle-camera pair and at most four cameras per vehicle.
-- OpenAI CLIP ViT-B/32 weights were downloaded in Colab; this is a frozen zero-training baseline that produces the required 512-dimensional embeddings.
-- A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format.
-- Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
-- A reusable `scripts/run_vehicle_reid.py` runner now owns archive extraction, balanced selection, CLIP embedding, artifact validation, cross-camera CMC@1, and append-only output writing; the notebook no longer needs scratch-only logic to be reproducible.
-- Refactored `C1_reid_embed.ipynb` to invoke that runner directly, verify the cached VehicleX archive by size and MD5, reuse an already-extracted image tree after a partial session, and validate the saved float16 `[N, 512]` matrix before any Drive upload.
-- Prepared ignored Colab source bundle `sutra-colab-source-2f412bc.zip` (322 KB, SHA-256 `8046f40500e4df59a9c96707f785d8ad4d2cb1b80e5aadeac23987c27f145571`) inside the canonical project folder for the next T4 session.
 
 ### FIR entity extraction (B1)
 
@@ -67,12 +68,10 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ## Next actions
 
-1. Resume C1 embedding on the T4 from the reusable repository runner when the Colab tab is available.
-2. Compute cross-camera CMC@1 and validate the `[N, 512]`, finite, L2-normalised artifact contract.
-3. Upload the float16 embedding matrix, ordered image IDs, and metrics JSON to Drive under `artifacts/vehiclex_clip_baseline`.
-4. Upload the completed CPU B1 artifacts, then run InLegalNER in sentence mode, merge those model spans with the deterministic candidates, and store the combined NLP artifacts in Drive.
-5. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
-6. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
+1. Upload the completed CPU B1 artifacts, then run InLegalNER in sentence mode, merge those model spans with the deterministic candidates, and store the combined NLP artifacts in Drive.
+2. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
+3. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
+4. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
 
 ## Operating rules and decisions
 
