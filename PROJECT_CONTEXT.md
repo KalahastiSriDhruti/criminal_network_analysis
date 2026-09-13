@@ -52,6 +52,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format.
 - Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
 - A reusable `scripts/run_vehicle_reid.py` runner now owns archive extraction, balanced selection, CLIP embedding, artifact validation, cross-camera CMC@1, and append-only output writing; the notebook no longer needs scratch-only logic to be reproducible.
+- Refactored `C1_reid_embed.ipynb` to invoke that runner directly, verify the cached VehicleX archive by size and MD5, reuse an already-extracted image tree after a partial session, and validate the saved float16 `[N, 512]` matrix before any Drive upload.
 - Prepared ignored Colab source bundle `sutra-colab-source-2f412bc.zip` (322 KB, SHA-256 `8046f40500e4df59a9c96707f785d8ad4d2cb1b80e5aadeac23987c27f145571`) inside the canonical project folder for the next T4 session.
 
 ### FIR entity extraction (B1)
