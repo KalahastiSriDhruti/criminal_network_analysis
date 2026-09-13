@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `f8f09cf` (five-digit VehicleX IDs plus this context file) and `8705fa0` (Transformers-compatible CLIP projection path).
+- GitHub `main` is at `88ff70a` (`Add reproducible VehicleX ReID runner`), following the five-digit VehicleX and Transformers compatibility fixes.
 
 ### Drive bootstrap and datasets
 
@@ -38,7 +38,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 31 passed.
+- Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 33 passed.
 - Colab is connected to a Tesla T4 and CUDA is available.
 
 ## In progress
@@ -52,6 +52,13 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format.
 - Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
 - A reusable `scripts/run_vehicle_reid.py` runner now owns archive extraction, balanced selection, CLIP embedding, artifact validation, cross-camera CMC@1, and append-only output writing; the notebook no longer needs scratch-only logic to be reproducible.
+
+### FIR entity extraction (B1)
+
+- Added a truth-isolated exact-span evaluator under `crimenet.eval` plus `scripts/evaluate_rule_ner.py`; inference packages do not import or read truth data.
+- On full run `2026-09-12_r03_syn`, the rule layer scored 408 true positives, 0 false positives, and 24 false negatives over 432 gold PHONE/VEHICLE spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`.
+- Every false negative is a deliberately digit-dropped phone number from the seeded noise plan; VEHICLE extraction had no false positives or false negatives.
+- This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
 ## Next actions
 
