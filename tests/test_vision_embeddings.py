@@ -16,8 +16,8 @@ from crimenet.vision.gallery import cross_camera_cmc_at_one
 
 
 def test_vehiclex_filename_parser_uses_published_id_camera_format() -> None:
-    ref = parse_vehiclex_filename("nested/0001_c023_33.jpg")
-    assert (ref.vehicle_id, ref.camera_id, ref.sequence) == ("0001", "023", 33)
+    ref = parse_vehiclex_filename("nested/00001_c023_33.jpg")
+    assert (ref.vehicle_id, ref.camera_id, ref.sequence) == ("00001", "023", 33)
     with pytest.raises(ValueError):
         parse_vehiclex_filename("vehicle-1.jpg")
 
@@ -42,11 +42,11 @@ def test_embedding_contract_round_trip_is_float16_and_append_only(tmp_path: Path
 
 def test_cross_camera_cmc_excludes_same_camera_gallery() -> None:
     names = [
-        "0001_c001_1.jpg",
-        "0001_c002_2.jpg",
-        "0002_c001_3.jpg",
-        "0002_c002_4.jpg",
-        "0003_c003_5.jpg",
+        "00001_c001_1.jpg",
+        "00001_c002_2.jpg",
+        "00002_c001_3.jpg",
+        "00002_c002_4.jpg",
+        "00003_c003_5.jpg",
     ]
     refs = [parse_vehiclex_filename(name) for name in names]
     raw = np.zeros((5, EMBEDDING_DIM), dtype=np.float32)

@@ -10,7 +10,7 @@ from numpy.typing import NDArray
 
 EMBEDDING_DIM = 512
 VEHICLEX_NAME = re.compile(
-    r"^(?P<vehicle>\d{4})_c(?P<camera>\d{3})_(?P<sequence>\d+)\.(?:jpe?g|png)$",
+    r"^(?P<vehicle>\d{5})_c(?P<camera>\d{3})_(?P<sequence>\d+)\.(?:jpe?g|png)$",
     re.IGNORECASE,
 )
 
