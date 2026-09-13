@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- The latest previously pushed implementation commit is `09c45b7` (`Add VehicleX zero-training ReID baseline`).
+- GitHub `main` includes `f8f09cf` (five-digit VehicleX IDs plus this context file) and `8705fa0` (Transformers-compatible CLIP projection path).
 
 ### Drive bootstrap and datasets
 
@@ -38,7 +38,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 30 passed.
+- Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 31 passed.
 - Colab is connected to a Tesla T4 and CUDA is available.
 
 ## In progress
@@ -49,18 +49,18 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Archive contains 75,516 images.
 - Balanced selection produced 4,800 images covering 1,200 vehicle identities, with one image per vehicle-camera pair and at most four cameras per vehicle.
 - OpenAI CLIP ViT-B/32 weights were downloaded in Colab; this is a frozen zero-training baseline that produces the required 512-dimensional embeddings.
-- A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format, and all 30 tests pass.
+- A real parser bug was found: VehicleX vehicle IDs are five digits (for example `00001_c001_1.jpg`), while the implementation accepted four. The local parser and tests now use the published five-digit format.
 - Colab's newer `transformers` version returns `get_image_features` in a result wrapper rather than directly as a tensor. The C1 notebook now calls CLIP's vision encoder and projection layer explicitly, preserving the intended 512-dimensional embedding protocol across Transformers API versions.
+- A reusable `scripts/run_vehicle_reid.py` runner now owns archive extraction, balanced selection, CLIP embedding, artifact validation, cross-camera CMC@1, and append-only output writing; the notebook no longer needs scratch-only logic to be reproducible.
 
 ## Next actions
 
-1. Finish the CLIP API compatibility shim and resume C1 embedding on the T4.
+1. Resume C1 embedding on the T4 from the reusable repository runner when the Colab tab is available.
 2. Compute cross-camera CMC@1 and validate the `[N, 512]`, finite, L2-normalised artifact contract.
 3. Upload the float16 embedding matrix, ordered image IDs, and metrics JSON to Drive under `artifacts/vehiclex_clip_baseline`.
-4. Commit and push the five-digit VehicleX parser correction and its regression tests.
-5. Run the B1 FIR NER batch, merge model spans with deterministic rules, and store NLP artifacts in Drive.
-6. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
-7. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
+4. Run the B1 FIR NER batch, merge model spans with deterministic rules, and store NLP artifacts in Drive.
+5. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
+6. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
 
 ## Operating rules and decisions
 

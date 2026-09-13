@@ -10,6 +10,7 @@ from crimenet.vision.embeddings import (
     l2_normalise,
     load_embedding_artifacts,
     parse_vehiclex_filename,
+    select_vehiclex_balanced,
     write_embedding_artifacts,
 )
 from crimenet.vision.gallery import cross_camera_cmc_at_one
@@ -38,6 +39,27 @@ def test_embedding_contract_round_trip_is_float16_and_append_only(tmp_path: Path
 
     with pytest.raises(ValueError, match="zero-length"):
         l2_normalise(np.zeros((1, EMBEDDING_DIM), dtype=np.float32))
+
+
+def test_vehiclex_selection_is_deterministic_and_camera_balanced(tmp_path: Path) -> None:
+    names = [
+        "00002_c003_9.jpg",
+        "00001_c002_4.jpg",
+        "00001_c001_8.jpg",
+        "00001_c001_2.jpg",
+        "00001_c003_1.jpg",
+        "00002_c001_3.jpg",
+    ]
+    paths = [tmp_path / name for name in reversed(names)]
+    selected = select_vehiclex_balanced(paths, max_images=4, max_cameras_per_vehicle=2)
+    assert [ref.image_id for ref, _ in selected] == [
+        "00001_c001_2.jpg",
+        "00001_c002_4.jpg",
+        "00002_c001_3.jpg",
+        "00002_c003_9.jpg",
+    ]
+    with pytest.raises(ValueError, match="max_images"):
+        select_vehiclex_balanced(paths, max_images=0)
 
 
 def test_cross_camera_cmc_excludes_same_camera_gallery() -> None:

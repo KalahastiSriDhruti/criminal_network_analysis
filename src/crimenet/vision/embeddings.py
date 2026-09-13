@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,6 +36,46 @@ def parse_vehiclex_filename(path: str | Path) -> VehicleXRef:
         camera_id=match.group("camera"),
         sequence=int(match.group("sequence")),
     )
+
+
+def select_vehiclex_balanced(
+    image_paths: Iterable[str | Path],
+    *,
+    max_images: int = 4_800,
+    max_cameras_per_vehicle: int = 4,
+) -> list[tuple[VehicleXRef, Path]]:
+    """Select a deterministic, camera-balanced VehicleX evaluation subset.
+
+    Only the earliest sequence for each vehicle-camera pair is retained. Each vehicle then
+    contributes at most ``max_cameras_per_vehicle`` images before the global image cap is
+    applied. This prevents identities with many frames from dominating the CMC baseline.
+    """
+
+    if max_images < 1:
+        raise ValueError("max_images must be positive")
+    if max_cameras_per_vehicle < 1:
+        raise ValueError("max_cameras_per_vehicle must be positive")
+
+    by_vehicle_camera: dict[tuple[str, str], list[tuple[VehicleXRef, Path]]] = defaultdict(list)
+    for raw_path in image_paths:
+        path = Path(raw_path)
+        ref = parse_vehiclex_filename(path)
+        by_vehicle_camera[(ref.vehicle_id, ref.camera_id)].append((ref, path))
+
+    per_vehicle: dict[str, list[tuple[VehicleXRef, Path]]] = defaultdict(list)
+    for rows in by_vehicle_camera.values():
+        chosen = min(rows, key=lambda item: (item[0].sequence, str(item[1])))
+        per_vehicle[chosen[0].vehicle_id].append(chosen)
+
+    selected: list[tuple[VehicleXRef, Path]] = []
+    for vehicle_id in sorted(per_vehicle):
+        vehicle_rows = sorted(
+            per_vehicle[vehicle_id], key=lambda item: (item[0].camera_id, str(item[1]))
+        )
+        selected.extend(vehicle_rows[:max_cameras_per_vehicle])
+        if len(selected) >= max_images:
+            break
+    return selected[:max_images]
 
 
 def l2_normalise(embeddings: NDArray[np.floating]) -> NDArray[np.float32]:
