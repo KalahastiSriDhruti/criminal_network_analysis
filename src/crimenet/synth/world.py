@@ -34,6 +34,7 @@ PROFILES = {
     "smoke": WorldProfile(60, 18, 24, 600, 500, 24, 120),
     "full": WorldProfile(1400, 208, 240, 212000, 180000, 260, 4800),
 }
+RUN_NUMBERS = {"stub": 1, "smoke": 2, "full": 4}
 
 STATIONS = ["Kalyan Road", "Harbour", "Market Yard", "Central", "Shivaji Nagar"]
 AREAS = ["Kalyan Road", "Harbour Ward", "Market Yard", "Old Mill Road", "Transit Colony"]
@@ -136,7 +137,8 @@ def build_world(
     rng = random.Random(seed)
     fake = Faker("en_IN")
     fake.seed_instance(seed)
-    run_number = {"stub": 1, "smoke": 2, "full": 3}[profile]
+    # Full run r03 is frozen. The richer nine-type NER truth starts at r04.
+    run_number = RUN_NUMBERS[profile]
     run_id = f"2026-09-12_r{run_number:02d}_syn"
     run_dir = output_root / run_id
     if run_dir.exists():
@@ -283,6 +285,8 @@ def build_world(
             template_index=index % 5,
             noise_kinds=frozenset(noise_kinds),
             alias=person["aliases"][0] if person["aliases"] else None,
+            occurrence_area=AREAS[(index * 3 + 1) % len(AREAS)],
+            amount_inr=5_000 + (index * 7_919) % 995_000,
         )
         fir_docs.append(rendered.document)
         ner_gold.extend(rendered.spans)
@@ -356,7 +360,7 @@ def build_world(
         git_sha=_git_sha(project_root),
         notebook="A2_build_world",
         started_at=BASE_TS,
-        package_versions={"schema": "1.0", "generator": "0.1.0"},
+        package_versions={"schema": "1.0", "generator": "0.2.0"},
         params={
             "profile": profile,
             "seed": seed,

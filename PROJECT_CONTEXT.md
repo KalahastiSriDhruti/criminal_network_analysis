@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `86ee1ef` (`Record completed VehicleX C1 baseline`), following the exact-span NER evaluator, five-digit VehicleX parser fix, Transformers compatibility fix, and reproducible VehicleX ReID runner.
+- GitHub `main` includes `0b215db` (`Harden B1 legal NER Colab pipeline`), following the completed VehicleX C1 baseline and its recorded metrics.
 
 ### Drive bootstrap and datasets
 
@@ -51,7 +51,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/pytest -q` -> 33 passed.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 35 passed.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -69,12 +69,19 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - OpenNyAI title-cases uppercase preamble text before inference. The adapter now accepts only case/whitespace-equivalent reported text and always restores the exact substring from the source FIR; a regression test covers this behavior. The 240-FIR merge/upload must be rerun after Colab reconnects, so no combined B1 result is claimed yet and no partial B1 files were uploaded.
 - This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
+### Nine-type FIR truth (next immutable world)
+
+- Audited `2026-09-12_r03_syn` before starting B2 and found that its gold contains only PERSON, PHONE, and VEHICLE. Training a claimed nine-type model on that run would be invalid.
+- Extended the FIR renderer to emit exact spans for the planned nine types: PERSON, ORGANISATION, LOCATION, DATE, STATUTE, PHONE, VEHICLE, AMOUNT, and PROVISION. The old `r03` artifacts remain frozen; the next full generation is assigned `2026-09-12_r04_syn` with generator version `0.2.0`.
+- A deterministic smoke run produced all nine labels. Its four-type rule layer measured precision `1.0000`, recall `0.9787`, and micro-F1 `0.9892` across PHONE, VEHICLE, AMOUNT, and PROVISION; the two misses were deliberately digit-dropped invalid phone strings.
+
 ## Next actions
 
 1. Reconnect Colab, rerun the repaired 240-FIR InLegalNER merge, verify the two combined B1 artifacts, and upload them once to the immutable Drive run.
 2. Copy the newly granted official `VeRi.zip` privately into `datasets/raw/veri_776`, record its size/checksum, inspect its license/readme, and start the VeRi-776 baseline without redistributing it.
-3. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
-4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
+3. Commit the nine-type renderer, generate/upload immutable full run `2026-09-12_r04_syn`, and use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
+4. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
+5. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
 ## Operating rules and decisions
 

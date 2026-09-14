@@ -18,6 +18,11 @@ SECTIONS = {
     CrimeType.HURT: ["BNS 115"],
 }
 
+STATUTES = {
+    CrimeType.NDPS: "Narcotic Drugs and Psychotropic Substances Act",
+}
+DEFAULT_STATUTE = "Bharatiya Nyaya Sanhita"
+
 # Five independently worded incident variants per crime type. They are wrapped in
 # five register-style narrative frames below, giving every crime type 5 templates.
 INCIDENT_DETAILS = {
@@ -136,6 +141,8 @@ def render_fir(
     template_index: int | None = None,
     noise_kinds: frozenset[str] | None = None,
     alias: str | None = None,
+    occurrence_area: str = "Market Yard",
+    amount_inr: int = 25_000,
 ) -> RenderedFIR:
     """Render one FIR and its exact gold spans.
 
@@ -202,16 +209,23 @@ def render_fir(
         else f"A vehicle bearing registration {shown_plate} was noted near the place of occurrence. "
     )
     chosen_template = template_index if template_index is not None else rng.randrange(len(NARRATIVE_FRAMES))
+    rendered_date = incident_date.strftime("%d %B %Y")
+    station_name = f"{station} Police Station"
     prefix = NARRATIVE_FRAMES[chosen_template % len(NARRATIVE_FRAMES)].format(
-        date=incident_date.strftime("%d %B %Y"),
+        date=rendered_date,
         station=station,
         detail=INCIDENT_DETAILS[crime_type][chosen_template % 5],
     )
+    provisions = SECTIONS[crime_type]
+    provision_phrase = " and ".join(provisions)
+    statute = STATUTES.get(crime_type, DEFAULT_STATUTE)
+    amount = f"Rs. {amount_inr:,}"
     text = (
-        f"{prefix}The complainant's statement further records that, during preliminary enquiry, "
+        f"{prefix}The reported occurrence was at {occurrence_area}, and the property involved was "
+        f"valued at {amount}. The complainant's statement further records that, during preliminary enquiry, "
         f"the name {shown_name} and contact number {shown_phone} "
         f"appeared in the material supplied by the informant. {plate_sentence}"
-        f"The information is recorded under {', '.join(SECTIONS[crime_type])}. "
+        f"The information is recorded under {provision_phrase} of the {statute}. "
         "This record preserves the statement as received; every identity and alleged role requires "
         "independent verification by an authorised investigator."
     )
@@ -246,6 +260,38 @@ def render_fir(
                 end=start + len(shown_plate),
                 text=shown_plate,
                 label="VEHICLE",
+                score=1.0,
+                extractor=Extractor.RULE,
+            )
+        )
+    for value, label, search_from in (
+        (station_name, "ORGANISATION", 0),
+        (occurrence_area, "LOCATION", len(prefix)),
+        (rendered_date, "DATE", 0),
+        (statute, "STATUTE", 0),
+        (amount, "AMOUNT", 0),
+    ):
+        start = text.index(value, search_from)
+        spans.append(
+            NERSpan(
+                fir_id=fir_id,
+                start=start,
+                end=start + len(value),
+                text=value,
+                label=label,
+                score=1.0,
+                extractor=Extractor.RULE,
+            )
+        )
+    for provision in provisions:
+        start = text.index(provision)
+        spans.append(
+            NERSpan(
+                fir_id=fir_id,
+                start=start,
+                end=start + len(provision),
+                text=provision,
+                label="PROVISION",
                 score=1.0,
                 extractor=Extractor.RULE,
             )

@@ -9,7 +9,7 @@ import pandas as pd
 from crimenet.schema.artifacts import FIRDocument
 from crimenet.schema.enums import CrimeType
 from crimenet.synth.fir_render import INCIDENT_DETAILS, NARRATIVE_FRAMES, render_fir
-from crimenet.synth.world import build_world, load_and_map_covert_edges
+from crimenet.synth.world import RUN_NUMBERS, build_world, load_and_map_covert_edges
 
 
 def _digest_tree(root: Path) -> dict[str, str]:
@@ -69,8 +69,23 @@ def test_each_crime_has_five_plausible_templates_and_exact_offsets() -> None:
             )
             assert "complainant" in rendered.document.text.lower()
             assert all(section in rendered.document.text for section in rendered.document.ipc_sections_raw)
+            assert {span.label for span in rendered.spans} == {
+                "AMOUNT",
+                "DATE",
+                "LOCATION",
+                "ORGANISATION",
+                "PERSON",
+                "PHONE",
+                "PROVISION",
+                "STATUTE",
+                "VEHICLE",
+            }
             for span in rendered.spans:
                 assert rendered.document.text[span.start : span.end] == span.text
+
+
+def test_full_world_uses_new_immutable_run_number() -> None:
+    assert RUN_NUMBERS["full"] == 4
 
 
 def test_noise_plan_hits_declared_rates_and_is_an_er_answer_key(tmp_path: Path) -> None:
