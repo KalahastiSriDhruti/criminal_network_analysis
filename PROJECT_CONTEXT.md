@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `c3fc38d` (`Record completed B1 and VeRi dataset`), following the bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
+- GitHub `main` includes `5620657` (`Add VeRi Colab orchestration`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
 
 ### Drive bootstrap and datasets
 
@@ -64,7 +64,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 38 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py scripts/run_vehicle_reid.py scripts/run_veri_reid.py` and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 38 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py scripts/run_vehicle_reid.py scripts/run_veri_reid.py scripts/run_veri_colab.py scripts/upload_world_colab.py` and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -74,18 +74,21 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added a strict parser for the official `vehicle_camera_timestamp_frame` filenames and an official query/gallery evaluator that reports mAP and CMC@1 while excluding same-identity, same-camera gallery images.
 - Extracted the shared frozen CLIP embedding routine so the measured VehicleX baseline and the official VeRi run use the same 512-dimensional, L2-normalised float16 contract.
 - Added append-only runner `scripts/run_veri_reid.py`, end-to-end Colab orchestrator `scripts/run_veri_colab.py`, and reproducible notebook `notebooks/C1_veri776_baseline.ipynb`. They checksum-verify the private archive, evaluate the full official query/test split, and upload derived embeddings plus metrics without uploading source images.
-- Colab reclaimed the free T4 immediately after archive inspection because the daily free compute allocation ran out. No VeRi-776 metric is claimed until the prepared notebook completes on a GPU runtime.
+- Colab reclaimed the first T4 immediately after archive inspection. A fresh T4 was then allocated and source bundle `sutra-colab-source-e39b0e8.zip` (SHA-256 `ddd6fe2c468a90eaaa87bdc93014484e487e46d47c3070a09c01f37d78de93dc`) was staged for the official run. No VeRi-776 metric is claimed until the prepared runner completes.
 
 ### Nine-type FIR truth (next immutable world)
 
 - Audited `2026-09-12_r03_syn` before starting B2 and found that its gold contains only PERSON, PHONE, and VEHICLE. Training a claimed nine-type model on that run would be invalid.
 - Extended the FIR renderer to emit exact spans for the planned nine types: PERSON, ORGANISATION, LOCATION, DATE, STATUTE, PHONE, VEHICLE, AMOUNT, and PROVISION. The old `r03` artifacts remain frozen; the next full generation is assigned `2026-09-12_r04_syn` with generator version `0.2.0`.
 - A deterministic smoke run produced all nine labels. Its four-type rule layer measured precision `1.0000`, recall `0.9787`, and micro-F1 `0.9892` across PHONE, VEHICLE, AMOUNT, and PROVISION; the two misses were deliberately digit-dropped invalid phone strings.
+- Generated and checksum-verified immutable full run `2026-09-12_r04_syn` locally from commit `5620657` with seed `260903` and generator `0.2.0`. It preserves the full scale of 1,400 people, 240 FIRs, 212,000 calls, 180,000 transactions, 4,800 sightings, and 260 vehicles.
+- Its isolated gold contains 2,142 exact spans across all nine types: AMOUNT 240, DATE 240, LOCATION 240, ORGANISATION 240, PERSON 240, PHONE 240, PROVISION 270, STATUTE 240, and VEHICLE 192. It also contains 240 relation rows, 5,822 truth edges, and 302 explicit noise-log rows.
+- Prepared checksum-verifying Colab uploader `scripts/upload_world_colab.py` plus staged bundle `sutra-r04-world.zip` (2,664,511 bytes, SHA-256 `b4af8a2ff5dfcd1127341e8ddcaa9a0562441f5393ed863ec9e695cb0ecae082`) for the separated append-only Drive upload.
 
 ## Next actions
 
 1. Run `notebooks/C1_veri776_baseline.ipynb` on the next available T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
-2. Generate/upload immutable full run `2026-09-12_r04_syn`, and use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
+2. Upload the checksum-verified immutable `2026-09-12_r04_syn` run and separated truth folder to Drive, then use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
 3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
 4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
