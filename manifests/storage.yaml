@@ -62,5 +62,9 @@ assets:
     size_bytes: 534
     status: ready_for_colab_copy
   veri_776:
-    target: datasets/raw/veri_776
-    status: awaiting_authorisation_reply
+    source_file_id: 0B0o1ZxGs_oVZWmtFdXpqTGl3WUU
+    target_file_id: 1WFe5Cx1ic3T0zgGDl5PWEErcrxYkstNs
+    target: datasets/raw/veri_776/VeRi.zip
+    size_bytes: 991444158
+    md5: 3ea10500a1b0190dcad2d6b2602910b4
+    status: private_copy_verified

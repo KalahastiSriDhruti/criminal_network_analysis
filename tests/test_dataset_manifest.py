@@ -31,4 +31,8 @@ def test_shared_storage_manifest_points_to_approved_drive_and_fallback() -> None
         for asset in storage["assets"].values()
         if "source_file_id" in asset
     ]
-    assert len(source_ids) == len(set(source_ids)) == 8
+    assert len(source_ids) == len(set(source_ids)) == 9
+    veri = storage["assets"]["veri_776"]
+    assert veri["target_file_id"] == "1WFe5Cx1ic3T0zgGDl5PWEErcrxYkstNs"
+    assert veri["size_bytes"] == 991_444_158
+    assert veri["md5"] == "3ea10500a1b0190dcad2d6b2602910b4"

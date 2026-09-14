@@ -10,10 +10,11 @@ from crimenet.vision.embeddings import (
     l2_normalise,
     load_embedding_artifacts,
     parse_vehiclex_filename,
+    parse_veri776_filename,
     select_vehiclex_balanced,
     write_embedding_artifacts,
 )
-from crimenet.vision.gallery import cross_camera_cmc_at_one
+from crimenet.vision.gallery import cross_camera_cmc_at_one, cross_camera_map_cmc_at_one
 
 
 def test_vehiclex_filename_parser_uses_published_id_camera_format() -> None:
@@ -21,6 +22,18 @@ def test_vehiclex_filename_parser_uses_published_id_camera_format() -> None:
     assert (ref.vehicle_id, ref.camera_id, ref.sequence) == ("00001", "023", 33)
     with pytest.raises(ValueError):
         parse_vehiclex_filename("vehicle-1.jpg")
+
+
+def test_veri776_filename_parser_uses_official_id_camera_timestamp_format() -> None:
+    ref = parse_veri776_filename("image_train/0002_c001_00030600_0.jpg")
+    assert (ref.vehicle_id, ref.camera_id, ref.sequence, ref.frame) == (
+        "0002",
+        "001",
+        30600,
+        0,
+    )
+    with pytest.raises(ValueError):
+        parse_veri776_filename("00002_c001_1.jpg")
 
 
 def test_embedding_contract_round_trip_is_float16_and_append_only(tmp_path: Path) -> None:
@@ -81,3 +94,29 @@ def test_cross_camera_cmc_excludes_same_camera_gallery() -> None:
     assert metric.eligible_queries == 4
     assert metric.correct_queries == 4
     assert metric.value == 1.0
+
+
+def test_query_gallery_metrics_exclude_same_id_same_camera_and_measure_map() -> None:
+    query_refs = [parse_veri776_filename("0001_c001_00000001_0.jpg")]
+    gallery_refs = [
+        parse_veri776_filename("0001_c001_00000002_0.jpg"),
+        parse_veri776_filename("0002_c002_00000003_0.jpg"),
+        parse_veri776_filename("0001_c003_00000004_0.jpg"),
+        parse_veri776_filename("0001_c004_00000005_0.jpg"),
+    ]
+    query = np.zeros((1, EMBEDDING_DIM), dtype=np.float32)
+    query[0, 0] = 1
+    gallery = np.zeros((4, EMBEDDING_DIM), dtype=np.float32)
+    gallery[:, 1] = 1
+    gallery[0, :2] = [1.0, 0.01]  # junk: same identity and same camera
+    gallery[1, :2] = [0.9, 0.1]  # rank 1, wrong identity
+    gallery[2, :2] = [0.8, 0.2]  # rank 2, relevant
+    gallery[3, :2] = [0.7, 0.3]  # rank 3, relevant
+
+    metric = cross_camera_map_cmc_at_one(
+        l2_normalise(query), query_refs, l2_normalise(gallery), gallery_refs
+    )
+    assert metric.eligible_queries == 1
+    assert metric.correct_at_one == 0
+    assert metric.cmc_at_one == 0.0
+    assert metric.mean_average_precision == pytest.approx((1 / 2 + 2 / 3) / 2)

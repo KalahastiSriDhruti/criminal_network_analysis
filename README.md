@@ -27,8 +27,9 @@ The approved folder and layout are declared in `manifests/storage.yaml`. Open
 `notebooks/A0_drive_bootstrap.ipynb` in Colab to create the layout and idempotently copy the
 directly available 599.7 MiB VehicleX-to-VeRi synthetic fallback into `datasets/raw`.
 
-VeRi-776 remains request-gated. The access email was sent on 12 September 2026; its files must
-not be copied, exposed or redistributed until the provider replies with permission.
+VeRi-776 access was granted on 13 September 2026. Its checksum-verified private Drive copy is
+registered in `manifests/storage.yaml`; it remains non-commercial research data and must not be
+exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the official split.
 
 ## Safety invariants
 
@@ -47,7 +48,7 @@ not be copied, exposed or redistributed until the provider replies with permissi
 | P0 Foundations | Complete | package, schema, tests, CI, Makefile, dataset register, stub run |
 | P1 Ground-truth world | In progress | 7 normalized covert networks / 4,630 edges, deterministic identities, exact noise plan, 5 FIR variants per crime, CDRs, transactions, sightings, truth files |
 | P2 Legal NLP | In progress | deterministic structural extractor, precedence-aware merge, candidate audit trail, append-only stage runner |
-| P3 Vehicle vision | Staged | public VehicleX fallback registered for Drive/Colab; VeRi-776 request pending |
+| P3 Vehicle vision | In progress | VehicleX CLIP baseline complete; official VeRi-776 baseline runner and Colab notebook ready |
 | P4–P6 Resolution, graph, risk | Not started | interfaces are frozen in the schema |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |

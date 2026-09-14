@@ -1,5 +1,5 @@
 version: 1
-updated: 2026-09-12
+updated: 2026-09-14
 datasets:
   - id: caviar
     purpose: temporal covert-network topology
@@ -60,9 +60,9 @@ datasets:
   - id: veri_776
     purpose: vehicle re-identification benchmark
     access: request_gated
-    status: request_sent_2026-09-12
+    status: authorised_private_copy_verified_2026-09-14
     licence: non-commercial-research-request
-    expected_size_mb: Unknown
+    expected_size_mb: 991.4
     url: https://github.com/JDAI-CV/VeRidataset
     sha256: Unknown
   - id: vehiclex_veri_simulation

@@ -15,6 +15,10 @@ VEHICLEX_NAME = re.compile(
     r"^(?P<vehicle>\d{5})_c(?P<camera>\d{3})_(?P<sequence>\d+)\.(?:jpe?g|png)$",
     re.IGNORECASE,
 )
+VERI776_NAME = re.compile(
+    r"^(?P<vehicle>\d{4})_c(?P<camera>\d{3})_(?P<sequence>\d+)_(?P<frame>\d+)\.(?:jpe?g|png)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -23,6 +27,15 @@ class VehicleXRef:
     vehicle_id: str
     camera_id: str
     sequence: int
+
+
+@dataclass(frozen=True)
+class VeRi776Ref:
+    image_id: str
+    vehicle_id: str
+    camera_id: str
+    sequence: int
+    frame: int
 
 
 def parse_vehiclex_filename(path: str | Path) -> VehicleXRef:
@@ -35,6 +48,20 @@ def parse_vehiclex_filename(path: str | Path) -> VehicleXRef:
         vehicle_id=match.group("vehicle"),
         camera_id=match.group("camera"),
         sequence=int(match.group("sequence")),
+    )
+
+
+def parse_veri776_filename(path: str | Path) -> VeRi776Ref:
+    name = Path(path).name
+    match = VERI776_NAME.fullmatch(name)
+    if not match:
+        raise ValueError(f"not a VeRi-776 id_cam_timestamp_frame filename: {name}")
+    return VeRi776Ref(
+        image_id=name,
+        vehicle_id=match.group("vehicle"),
+        camera_id=match.group("camera"),
+        sequence=int(match.group("sequence")),
+        frame=int(match.group("frame")),
     )
 
 

@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- Local `main` includes `9b416e8` (`Fix B1 extractor summary`), following the bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
+- GitHub `main` includes `c3fc38d` (`Record completed B1 and VeRi dataset`), following the bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
 
 ### Drive bootstrap and datasets
 
@@ -29,6 +29,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - UCINET source data was also copied during the Drive bootstrap.
 - VeRi-776 access was granted by Xinchen Liu on 2026-09-13 through the official Drive file `VeRi.zip` (`0B0o1ZxGs_oVZWmtFdXpqTGl3WUU`, resource key `0-YIcgC3HmQD7QnvoMpmfczA`). The reply stated no extra restrictions; the request's non-commercial, academic, no-redistribution commitment remains binding.
 - Copied that official archive server-side into the private project folder `datasets/raw/veri_776` (folder ID `14drokrDZHJH5xxdrrUnYlOzukjW5cOX5`). The copy is `VeRi.zip`, 991,444,158 bytes, MD5 `3ea10500a1b0190dcad2d6b2602910b4`, Drive file ID `1WFe5Cx1ic3T0zgGDl5PWEErcrxYkstNs`; its size and checksum exactly match the official source.
+- Downloaded and checksum-verified the private copy inside Colab and inspected the archive without redistributing it: 51,054 entries under `VeRi/`, with the official `image_train`, `image_test`, `image_query` layout and the included `VeRi/ReadMe.txt`.
 
 ### Synthetic world (A2)
 
@@ -63,10 +64,17 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 36 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py` and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 38 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py scripts/run_vehicle_reid.py scripts/run_veri_reid.py` and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
+
+### Official VeRi-776 baseline
+
+- Added a strict parser for the official `vehicle_camera_timestamp_frame` filenames and an official query/gallery evaluator that reports mAP and CMC@1 while excluding same-identity, same-camera gallery images.
+- Extracted the shared frozen CLIP embedding routine so the measured VehicleX baseline and the official VeRi run use the same 512-dimensional, L2-normalised float16 contract.
+- Added append-only runner `scripts/run_veri_reid.py` and reproducible Colab notebook `notebooks/C1_veri776_baseline.ipynb`. The notebook checksum-verifies the private archive, evaluates the full official query/test split, and uploads derived embeddings plus metrics without uploading source images.
+- Colab reclaimed the free T4 immediately after archive inspection because the daily free compute allocation ran out. No VeRi-776 metric is claimed until the prepared notebook completes on a GPU runtime.
 
 ### Nine-type FIR truth (next immutable world)
 
@@ -76,7 +84,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ## Next actions
 
-1. Inspect the private official `VeRi.zip` archive's included license/readme and start the VeRi-776 baseline without redistributing it.
+1. Run `notebooks/C1_veri776_baseline.ipynb` on the next available T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
 2. Generate/upload immutable full run `2026-09-12_r04_syn`, and use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
 3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
 4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
