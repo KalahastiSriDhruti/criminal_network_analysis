@@ -73,7 +73,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - Added a strict parser for the official `vehicle_camera_timestamp_frame` filenames and an official query/gallery evaluator that reports mAP and CMC@1 while excluding same-identity, same-camera gallery images.
 - Extracted the shared frozen CLIP embedding routine so the measured VehicleX baseline and the official VeRi run use the same 512-dimensional, L2-normalised float16 contract.
-- Added append-only runner `scripts/run_veri_reid.py` and reproducible Colab notebook `notebooks/C1_veri776_baseline.ipynb`. The notebook checksum-verifies the private archive, evaluates the full official query/test split, and uploads derived embeddings plus metrics without uploading source images.
+- Added append-only runner `scripts/run_veri_reid.py`, end-to-end Colab orchestrator `scripts/run_veri_colab.py`, and reproducible notebook `notebooks/C1_veri776_baseline.ipynb`. They checksum-verify the private archive, evaluate the full official query/test split, and upload derived embeddings plus metrics without uploading source images.
 - Colab reclaimed the free T4 immediately after archive inspection because the daily free compute allocation ran out. No VeRi-776 metric is claimed until the prepared notebook completes on a GPU runtime.
 
 ### Nine-type FIR truth (next immutable world)
