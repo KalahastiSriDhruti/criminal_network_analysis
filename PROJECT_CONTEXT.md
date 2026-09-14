@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `bdba7ad` (`Repair bounded OpenNyAI span offsets`), following the nine-type FIR truth expansion and the completed VehicleX C1 baseline.
+- Local `main` includes `9b416e8` (`Fix B1 extractor summary`), following the bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
 
 ### Drive bootstrap and datasets
 
@@ -27,7 +27,8 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Copied the VehicleX-to-VeRi simulation archive into the Drive dataset tree.
 - VehicleX archive verified as `VeRi_ReID_Simulation.zip`, 628,762,581 bytes, MD5 `a3a73caeabfa46faab4ba5c72b36be5b`.
 - UCINET source data was also copied during the Drive bootstrap.
-- VeRi-776 access was granted by Xinchen Liu on 2026-09-13 through the official Drive file `VeRi.zip` (`0B0o1ZxGs_oVZWmtFdXpqTGl3WUU`, resource key `0-YIcgC3HmQD7QnvoMpmfczA`). The reply stated no extra restrictions; the request's non-commercial, academic, no-redistribution commitment remains binding. The archive still needs to be copied privately into `datasets/raw/veri_776` and checksum-verified before use.
+- VeRi-776 access was granted by Xinchen Liu on 2026-09-13 through the official Drive file `VeRi.zip` (`0B0o1ZxGs_oVZWmtFdXpqTGl3WUU`, resource key `0-YIcgC3HmQD7QnvoMpmfczA`). The reply stated no extra restrictions; the request's non-commercial, academic, no-redistribution commitment remains binding.
+- Copied that official archive server-side into the private project folder `datasets/raw/veri_776` (folder ID `14drokrDZHJH5xxdrrUnYlOzukjW5cOX5`). The copy is `VeRi.zip`, 991,444,158 bytes, MD5 `3ea10500a1b0190dcad2d6b2602910b4`, Drive file ID `1WFe5Cx1ic3T0zgGDl5PWEErcrxYkstNs`; its size and checksum exactly match the official source.
 
 ### Synthetic world (A2)
 
@@ -49,25 +50,23 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
   - `vehiclex_clip_baseline_ids.json` — 101,174 bytes, SHA-256 `b5fec2df5cca782875f25ef5b9155cfc1f28c12d91a3025c85182bbff7ef127b`, Drive file ID `1sIMsbtzOJ-MWRc3zg2JAUYVe-vBFgBqA`.
   - `vehiclex_clip_baseline_metrics.json` — 340 bytes, SHA-256 `c490378f584bb8bf978be19dfc7394089c372509bffe93c6612eaf974a011824`, Drive file ID `16ScVsEjjurX7JOGRYdwdi-A_AySRD0PU`.
 
+### FIR entity extraction (B1)
+
+- Completed the full OpenNyAI InLegalNER pass over all 240 FIRs on a Colab Tesla T4, then merged it with the checksum-preserved rule layer.
+- The final output contains 1,565 validated spans: 887 from InLegalNER and 678 from the rule extractor.
+- The merge produced 1,341 source-linked mentions: DATE 240, ORGANISATION 211, PERSON 230, PHONE 216, PROVISION 252, and VEHICLE 192.
+- Uploaded and Drive-verified the append-only artifacts under run `2026-09-12_r03_syn`:
+  - `02_ner_spans.jsonl` — 193,941 bytes, MD5 `5b3e89076e395c6362323de60eebb62e`, SHA-256 `e7e69f400aa1b5d6af0cf0d6a44e894146c2578c52386a417f98786f6ca5e0e6`, Drive file ID `1y7y-_UwOf2qaeh2s_NmXv6lHnOoZwSQm`.
+  - `03_fir_entities.jsonl` — 306,559 bytes, MD5 `25d8ee1a65012958972c4f56c373fc1d`, SHA-256 `10e4f9daa2dfa080deb61b66aab1691d9ca7f4ea5d0b182034733794b8d308d5`, Drive file ID `13J6vaDmjsutw69bdiiRmzbvjO15_klEL`.
+- The run exposed two compatibility issues, both fixed in canonical code: OpenNyAI span-offset repair is bounded to a unique nearby exact-normalised source match, and the summary now treats the Pydantic-serialised extractor as a string rather than an enum (`9b416e8`).
+- The earlier rule-only evaluation remains 408 TP, 0 FP, and 24 FN over 432 PHONE/VEHICLE gold spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`. This score does not claim evaluation coverage for the other entity types.
+
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 36 passed. `ruff check --no-cache src tests` and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 36 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py` and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
-
-### FIR entity extraction (B1)
-
-- Added a truth-isolated exact-span evaluator under `crimenet.eval` plus `scripts/evaluate_rule_ner.py`; inference packages do not import or read truth data.
-- On full run `2026-09-12_r03_syn`, the rule layer scored 408 true positives, 0 false positives, and 24 false negatives over 432 gold PHONE/VEHICLE spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`.
-- Every false negative is a deliberately digit-dropped phone number from the seeded noise plan; VEHICLE extraction had no false positives or false negatives.
-- Executed the append-only CPU B1 rule stage against all 240 FIRs in `2026-09-12_r03_syn`. It wrote 678 validated candidates to `02_ner_spans.jsonl` and 678 merged, source-linked mentions to `03_fir_entities.jsonl` inside the canonical run directory.
-- The B1 artifact SHA-256 values are `27b2ff4e4e2700a9f3bb466f06924cdcdc5f76bfdad71f4d77868ec1d4bd65c9` for `02_ner_spans.jsonl` and `9679aca2d45a7addc2689c02dfcd52fc7435a7642d331c1de9a6f76fb5f05247` for `03_fir_entities.jsonl`.
-- Prepared `B1_ner_batch.ipynb` with immutable run `2026-09-12_r03_syn` selected and the Colab legal-NER dependency pinned to `opennyai==0.0.14` through the project extras. Because the GitHub repository is private, the current source bundle must be uploaded to a fresh Colab runtime before running the notebook. The bundle built from commit `bdba7ad` has SHA-256 `e7df67900a3abe30894c9645893f6d8543463712cce2169b0daa36e2a7545707`.
-- Verified a compatible Colab stack on Python 3.13: spaCy `3.8.16`, `spacy-transformers==1.3.9`, `spacy-curated-transformers==0.3.1`, Transformers `4.49.0`, and the official `en_legal_ner_trf` 3.2.0 model. A CUDA probe on the T4 successfully returned legal entities.
-- The full InLegalNER pass processed all 240 FIRs in about 18 seconds. Two upstream compatibility defects were identified and repaired in repository code: empty judgment splits now produce an empty spaCy `Doc`, and sentence boundaries are added before OpenNyAI's sentence-level postprocessing.
-- OpenNyAI title-cases uppercase preamble text before inference. It also produced an observed malformed span for `FIR-2026-0006`: offsets `338:351` covered source `Lavanya D’Ali` while the model reported `Lavanya DAlia`. Commit `bdba7ad` adds a bounded repair that accepts only a unique, exact-normalised match within two characters of the reported boundaries, restores the exact source substring, and still rejects unrelated fuzzy matches. A regression test reproduces the observed apostrophe loss and one-character truncation. The 240-FIR merge/upload must be rerun with that commit, so no combined B1 result is claimed yet and no partial B1 files were uploaded.
-- This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
 ### Nine-type FIR truth (next immutable world)
 
@@ -77,11 +76,10 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ## Next actions
 
-1. Reconnect Colab, rerun the repaired 240-FIR InLegalNER merge, verify the two combined B1 artifacts, and upload them once to the immutable Drive run.
-2. Copy the newly granted official `VeRi.zip` privately into `datasets/raw/veri_776`, record its size/checksum, inspect its license/readme, and start the VeRi-776 baseline without redistributing it.
-3. Commit the nine-type renderer, generate/upload immutable full run `2026-09-12_r04_syn`, and use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
-4. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
-5. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
+1. Inspect the private official `VeRi.zip` archive's included license/readme and start the VeRi-776 baseline without redistributing it.
+2. Generate/upload immutable full run `2026-09-12_r04_syn`, and use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
+3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
+4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
 ## Operating rules and decisions
 
