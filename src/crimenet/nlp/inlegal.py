@@ -18,7 +18,40 @@ def _entities(result: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
 
 
 def _comparable_surface(value: str) -> str:
-    return re.sub(r"\s+", " ", value).strip().casefold()
+    normalised_quotes = value.translate(
+        str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+    ).replace("'", "")
+    return re.sub(r"\s+", " ", normalised_quotes).strip().casefold()
+
+
+def _comparable_boundary_surface(value: str) -> str:
+    normalised_quotes = value.translate(
+        str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+    ).replace("'", "")
+    return re.sub(r"\s+", " ", normalised_quotes).casefold()
+
+
+def _realign_surface(
+    text: str,
+    reported_surface: str,
+    start: int,
+    end: int,
+    *,
+    boundary_window: int = 2,
+) -> tuple[int, int] | None:
+    """Repair only a unique, exact-normalised match near upstream offsets."""
+
+    expected = _comparable_boundary_surface(reported_surface)
+    matches = [
+        (candidate_start, candidate_end)
+        for candidate_start in range(max(0, start - boundary_window), start + boundary_window + 1)
+        for candidate_end in range(
+            max(candidate_start + 1, end - boundary_window),
+            min(len(text), end + boundary_window) + 1,
+        )
+        if _comparable_boundary_surface(text[candidate_start:candidate_end]) == expected
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def spans_from_opennyai_result(
@@ -52,9 +85,14 @@ def spans_from_opennyai_result(
             )
         surface = text[start:end]
         if _comparable_surface(surface) != _comparable_surface(reported_surface):
-            raise ValueError(
-                f"OpenNyAI span {start}:{end} for {fir_id} does not match source text"
-            )
+            repaired = _realign_surface(text, reported_surface, start, end)
+            if repaired is None:
+                raise ValueError(
+                    f"OpenNyAI span {start}:{end} for {fir_id} does not match source text: "
+                    f"source={surface!r}, reported={reported_surface!r}"
+                )
+            start, end = repaired
+            surface = text[start:end]
         key = (start, end, str(label))
         if key in seen:
             continue

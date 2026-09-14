@@ -44,8 +44,11 @@ def test_adapter_accepts_flat_output_deduplicates_and_rejects_bad_offsets() -> N
     assert len(spans) == 1
     assert spans[0].score == 0.4
 
-    invalid = {"annotations": [{**entity, "start": 1}]}
-    with pytest.raises(ValueError, match="does not match source text"):
+    invalid = {"annotations": [{**entity, "start": 4, "end": 12}]}
+    with pytest.raises(
+        ValueError,
+        match=r"does not match source text: source=' Traders', reported='Nova Traders'",
+    ):
         spans_from_opennyai_result("FIR-2", text, invalid)
 
 
@@ -65,4 +68,24 @@ def test_adapter_restores_exact_source_surface_after_opennyai_title_casing() -> 
     [span] = spans_from_opennyai_result("FIR-3", text, result)
 
     assert span.text == "AKSHAY KUMAR"
+    assert text[span.start : span.end] == span.text
+
+
+def test_adapter_repairs_observed_opennyai_boundary_and_apostrophe_loss() -> None:
+    text = "The name Lavanya D’Alia appeared."
+    result = {
+        "annotations": [
+            {
+                "start": 9,
+                "end": 22,
+                "text": "Lavanya DAlia",
+                "labels": ["OTHER_PERSON"],
+            }
+        ]
+    }
+
+    [span] = spans_from_opennyai_result("FIR-4", text, result)
+
+    assert (span.start, span.end) == (9, 23)
+    assert span.text == "Lavanya D’Alia"
     assert text[span.start : span.end] == span.text
