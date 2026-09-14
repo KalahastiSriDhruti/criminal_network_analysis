@@ -153,7 +153,7 @@ def main() -> None:
         "cuda": True,
         "fir_count": len(firs),
         "span_count": len(all_spans),
-        "spans_by_extractor": dict(Counter(span.extractor.value for span in all_spans)),
+        "spans_by_extractor": dict(Counter(span.extractor for span in all_spans)),
         "mention_count": len(all_mentions),
         "mentions_by_type": dict(Counter(mention.type for mention in all_mentions)),
         "sha256": {
