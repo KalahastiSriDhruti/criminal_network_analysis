@@ -47,3 +47,22 @@ def test_adapter_accepts_flat_output_deduplicates_and_rejects_bad_offsets() -> N
     invalid = {"annotations": [{**entity, "start": 1}]}
     with pytest.raises(ValueError, match="does not match source text"):
         spans_from_opennyai_result("FIR-2", text, invalid)
+
+
+def test_adapter_restores_exact_source_surface_after_opennyai_title_casing() -> None:
+    text = "Accused AKSHAY KUMAR appeared."
+    result = {
+        "annotations": [
+            {
+                "start": 8,
+                "end": 20,
+                "text": "Akshay Kumar",
+                "labels": ["OTHER_PERSON"],
+            }
+        ]
+    }
+
+    [span] = spans_from_opennyai_result("FIR-3", text, result)
+
+    assert span.text == "AKSHAY KUMAR"
+    assert text[span.start : span.end] == span.text

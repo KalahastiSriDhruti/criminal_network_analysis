@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `38aea0a` (`Make C1 Colab run resumable`), following the exact-span NER evaluator, five-digit VehicleX parser fix, Transformers compatibility fix, and reproducible VehicleX ReID runner.
+- GitHub `main` includes `86ee1ef` (`Record completed VehicleX C1 baseline`), following the exact-span NER evaluator, five-digit VehicleX parser fix, Transformers compatibility fix, and reproducible VehicleX ReID runner.
 
 ### Drive bootstrap and datasets
 
@@ -27,7 +27,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Copied the VehicleX-to-VeRi simulation archive into the Drive dataset tree.
 - VehicleX archive verified as `VeRi_ReID_Simulation.zip`, 628,762,581 bytes, MD5 `a3a73caeabfa46faab4ba5c72b36be5b`.
 - UCINET source data was also copied during the Drive bootstrap.
-- VeRi-776 access remains pending; VehicleX is the explicitly documented fallback so development does not stop.
+- VeRi-776 access was granted by Xinchen Liu on 2026-09-13 through the official Drive file `VeRi.zip` (`0B0o1ZxGs_oVZWmtFdXpqTGl3WUU`, resource key `0-YIcgC3HmQD7QnvoMpmfczA`). The reply stated no extra restrictions; the request's non-commercial, academic, no-redistribution commitment remains binding. The archive still needs to be copied privately into `datasets/raw/veri_776` and checksum-verified before use.
 
 ### Synthetic world (A2)
 
@@ -63,15 +63,18 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Every false negative is a deliberately digit-dropped phone number from the seeded noise plan; VEHICLE extraction had no false positives or false negatives.
 - Executed the append-only CPU B1 rule stage against all 240 FIRs in `2026-09-12_r03_syn`. It wrote 678 validated candidates to `02_ner_spans.jsonl` and 678 merged, source-linked mentions to `03_fir_entities.jsonl` inside the canonical run directory.
 - The B1 artifact SHA-256 values are `27b2ff4e4e2700a9f3bb466f06924cdcdc5f76bfdad71f4d77868ec1d4bd65c9` for `02_ner_spans.jsonl` and `9679aca2d45a7addc2689c02dfcd52fc7435a7642d331c1de9a6f76fb5f05247` for `03_fir_entities.jsonl`.
-- Prepared `B1_ner_batch.ipynb` to run without manual edits by selecting immutable run `2026-09-12_r03_syn` and pinning the Colab legal-NER dependency to `opennyai==0.0.14` through the project extras.
+- Prepared `B1_ner_batch.ipynb` with immutable run `2026-09-12_r03_syn` selected and the Colab legal-NER dependency pinned to `opennyai==0.0.14` through the project extras. Because the GitHub repository is private, the current source bundle must be uploaded to a fresh Colab runtime before running the notebook.
+- Verified a compatible Colab stack on Python 3.13: spaCy `3.8.16`, `spacy-transformers==1.3.9`, `spacy-curated-transformers==0.3.1`, Transformers `4.49.0`, and the official `en_legal_ner_trf` 3.2.0 model. A CUDA probe on the T4 successfully returned legal entities.
+- The full InLegalNER pass processed all 240 FIRs in about 18 seconds. Two upstream compatibility defects were identified and repaired in repository code: empty judgment splits now produce an empty spaCy `Doc`, and sentence boundaries are added before OpenNyAI's sentence-level postprocessing.
+- OpenNyAI title-cases uppercase preamble text before inference. The adapter now accepts only case/whitespace-equivalent reported text and always restores the exact substring from the source FIR; a regression test covers this behavior. The 240-FIR merge/upload must be rerun after Colab reconnects, so no combined B1 result is claimed yet and no partial B1 files were uploaded.
 - This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
 ## Next actions
 
-1. Upload the completed CPU B1 artifacts, then run InLegalNER in sentence mode, merge those model spans with the deterministic candidates, and store the combined NLP artifacts in Drive.
-2. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
-3. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
-4. Replace or supplement the VehicleX baseline with VeRi-776 when access is granted; do not claim VeRi-776 results before the dataset is actually available and evaluated.
+1. Reconnect Colab, rerun the repaired 240-FIR InLegalNER merge, verify the two combined B1 artifacts, and upload them once to the immutable Drive run.
+2. Copy the newly granted official `VeRi.zip` privately into `datasets/raw/veri_776`, record its size/checksum, inspect its license/readme, and start the VeRi-776 baseline without redistributing it.
+3. Integrate the ordered C1 vehicle embeddings and image IDs into the graph/vision ingestion stage without treating the VehicleX identity labels as real case identities.
+4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
 ## Operating rules and decisions
 

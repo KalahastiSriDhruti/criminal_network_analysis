@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -14,6 +15,10 @@ def _entities(result: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
             yield annotation
         else:
             yield from nested
+
+
+def _comparable_surface(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip().casefold()
 
 
 def spans_from_opennyai_result(
@@ -36,12 +41,17 @@ def spans_from_opennyai_result(
     for entity in _entities(result):
         start = int(entity["start"])
         end = int(entity["end"])
-        surface = str(entity.get("text", text[start:end]))
+        reported_surface = str(entity.get("text", text[start:end]))
         labels = entity.get("labels", entity.get("label"))
         label = labels[0] if isinstance(labels, list) else labels
         if not label:
             raise ValueError(f"OpenNyAI entity at {start}:{end} has no label")
-        if start < 0 or end <= start or end > len(text) or text[start:end] != surface:
+        if start < 0 or end <= start or end > len(text):
+            raise ValueError(
+                f"OpenNyAI span {start}:{end} for {fir_id} does not match source text"
+            )
+        surface = text[start:end]
+        if _comparable_surface(surface) != _comparable_surface(reported_surface):
             raise ValueError(
                 f"OpenNyAI span {start}:{end} for {fir_id} does not match source text"
             )
