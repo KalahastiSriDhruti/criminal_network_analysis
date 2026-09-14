@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `0b215db` (`Harden B1 legal NER Colab pipeline`), following the completed VehicleX C1 baseline and its recorded metrics.
+- GitHub `main` includes `bdba7ad` (`Repair bounded OpenNyAI span offsets`), following the nine-type FIR truth expansion and the completed VehicleX C1 baseline.
 
 ### Drive bootstrap and datasets
 
@@ -51,7 +51,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 35 passed.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 36 passed. `ruff check --no-cache src tests` and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -63,10 +63,10 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Every false negative is a deliberately digit-dropped phone number from the seeded noise plan; VEHICLE extraction had no false positives or false negatives.
 - Executed the append-only CPU B1 rule stage against all 240 FIRs in `2026-09-12_r03_syn`. It wrote 678 validated candidates to `02_ner_spans.jsonl` and 678 merged, source-linked mentions to `03_fir_entities.jsonl` inside the canonical run directory.
 - The B1 artifact SHA-256 values are `27b2ff4e4e2700a9f3bb466f06924cdcdc5f76bfdad71f4d77868ec1d4bd65c9` for `02_ner_spans.jsonl` and `9679aca2d45a7addc2689c02dfcd52fc7435a7642d331c1de9a6f76fb5f05247` for `03_fir_entities.jsonl`.
-- Prepared `B1_ner_batch.ipynb` with immutable run `2026-09-12_r03_syn` selected and the Colab legal-NER dependency pinned to `opennyai==0.0.14` through the project extras. Because the GitHub repository is private, the current source bundle must be uploaded to a fresh Colab runtime before running the notebook.
+- Prepared `B1_ner_batch.ipynb` with immutable run `2026-09-12_r03_syn` selected and the Colab legal-NER dependency pinned to `opennyai==0.0.14` through the project extras. Because the GitHub repository is private, the current source bundle must be uploaded to a fresh Colab runtime before running the notebook. The bundle built from commit `bdba7ad` has SHA-256 `e7df67900a3abe30894c9645893f6d8543463712cce2169b0daa36e2a7545707`.
 - Verified a compatible Colab stack on Python 3.13: spaCy `3.8.16`, `spacy-transformers==1.3.9`, `spacy-curated-transformers==0.3.1`, Transformers `4.49.0`, and the official `en_legal_ner_trf` 3.2.0 model. A CUDA probe on the T4 successfully returned legal entities.
 - The full InLegalNER pass processed all 240 FIRs in about 18 seconds. Two upstream compatibility defects were identified and repaired in repository code: empty judgment splits now produce an empty spaCy `Doc`, and sentence boundaries are added before OpenNyAI's sentence-level postprocessing.
-- OpenNyAI title-cases uppercase preamble text before inference. The adapter now accepts only case/whitespace-equivalent reported text and always restores the exact substring from the source FIR; a regression test covers this behavior. The 240-FIR merge/upload must be rerun after Colab reconnects, so no combined B1 result is claimed yet and no partial B1 files were uploaded.
+- OpenNyAI title-cases uppercase preamble text before inference. It also produced an observed malformed span for `FIR-2026-0006`: offsets `338:351` covered source `Lavanya D’Ali` while the model reported `Lavanya DAlia`. Commit `bdba7ad` adds a bounded repair that accepts only a unique, exact-normalised match within two characters of the reported boundaries, restores the exact source substring, and still rejects unrelated fuzzy matches. A regression test reproduces the observed apostrophe loss and one-character truncation. The 240-FIR merge/upload must be rerun with that commit, so no combined B1 result is claimed yet and no partial B1 files were uploaded.
 - This measured score covers PHONE and VEHICLE only. The current generated gold does not label AMOUNT or SECTION/PROVISION, so the project must not claim that the full four-type rule-layer gate has been measured yet.
 
 ### Nine-type FIR truth (next immutable world)
