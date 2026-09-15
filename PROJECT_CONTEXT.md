@@ -112,11 +112,20 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added corroborated risk/evidence assembly over FIR, explicit phone ownership, communications, network metrics, and explainable anomaly refs. The two-independent-source rule is enforced before a person can receive a non-zero label, and every contribution retains its supporting source refs.
 - The r03 risk run evaluated 202 people: 24 `Potential Suspect` and 178 `Insufficient evidence`, with top score 26/100. All top 20 have exactly two independent source types and complete evidence records containing at least two contributions and two evidence items.
 - `r03/13_risk.parquet` is 13,377 bytes with SHA-256 `a2e1796912d21c4e65900b4c2f93ce5f0dc76ab1de5d1a9bd547a62576267e7d`; `r03/14_evidence.jsonl` is 41,597 bytes with SHA-256 `6d8706069a7ac93c651fcf8cb56f32671c9df29bf498620fcfb5761b4d9079f0`.
-- P6 is not complete: account/person linkage, risk-weight calibration, key-player recall@10 evaluation, the hidden-set end-to-end gate, and the evaluation ledger remain. No key-player quality claim is made yet.
+- Added the real evaluation-ledger runner and wrote `r03/15_ledger.json` (1,933 bytes, SHA-256 `07ee3a75cba1a6438a4c041a710d5ff6f77a9ea2167f5812f92f267c25f0877e`). Six of eight recorded gates pass.
+- The ledger exposes rather than conceals the current ranking failure: hidden key-player recall@10 is `0.20` (2/10 slots) against target `0.70`, and the same current end-to-end ranking is below its `0.80` target. Entity resolution, blocking, top-20 corroboration, and graph endpoint integrity pass.
+- P6 is not complete: account/person linkage and risk-weight calibration must improve the two failed ranking gates. The ledger is complete for the metrics currently available, but it will be regenerated as a new immutable run after calibration.
+
+### Backend API (P7 local milestone)
+
+- Replaced the health-only skeleton with a run-backed artifact store and authenticated read routes for suspects, evidence, entities, timelines, filtered ego subgraphs, communities, anomalies, the ER review queue, raw source-reference resolution, and the live evaluation ledger.
+- Added separate analyst/admin bearer-token configuration and an append-only, flushed and fsynced JSONL audit record containing actor, route, method, status, timestamp, and entity ID for every request.
+- Verified the store against the full local r03 artifacts: 20 ranked suspects returned, 1,200 anomaly rows, 27 communities, 8 ledger metrics, 2 ER review candidates, a resolvable top-person timeline, and successful click-through from its source ref to the FIR record.
+- The API currently serves immutable read paths. ER accept/reject writes, shortest-path search, ad-hoc ONNX extraction, and case export are not implemented yet.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 61 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6 runner, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 66 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -140,7 +149,8 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
 3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
 4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
-5. Complete P6 person-account linkage, calibrated risk/evidence assembly, key-player evaluation, and `15_ledger.json`; then wire the API and production UI to the frozen artifacts.
+5. Calibrate P6 person/account linkage and risk weights to improve the two failed key-player gates without using evaluation truth as an inference feature.
+6. Complete P7 shortest paths, ER review writes, ad-hoc extraction, case export, and production dashboard wiring against the now-live artifact API.
 
 ## Operating rules and decisions
 

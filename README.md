@@ -51,7 +51,8 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 | P3 Vehicle vision | In progress | VehicleX CLIP baseline complete; official VeRi-776 baseline runner and Colab notebook ready |
 | P4 Entity resolution | Complete locally | 14 features, blocking, decision bands, constraints, provenance, all isolated benchmark gates passed |
 | P5 Graph | In progress | typed 09/10 builder, 5,000-row Neo4j loader, constraints; full r03 artifacts materialized locally |
-| P6 Analytics and risk | In progress | centralities, six detectors, corroborated risk and evidence run; calibration/evaluation ledger remain |
+| P6 Analytics and risk | In progress | centralities, detectors, corroborated risk/evidence and honest ledger; two ranking gates need calibration |
+| P7 Backend/dashboard | In progress | authenticated, audited artifact API read routes; static investigator dashboard remains the current UI |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
