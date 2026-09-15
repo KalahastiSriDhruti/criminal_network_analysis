@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `9042495` (`Generate and stage nine-type world`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
+- GitHub `main` includes `c3d9969` (`Prepare nine-type FIR entity fine-tune`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, the uploaded nine-type FIR world, and the prepared B2 training/evaluation workflow.
 
 ### Drive bootstrap and datasets
 
@@ -83,7 +83,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 38 passed. `ruff check --no-cache src tests scripts/run_b1_colab.py scripts/run_vehicle_reid.py scripts/run_veri_reid.py scripts/run_veri_colab.py scripts/upload_world_colab.py` and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 42 passed. Ruff over `src`, `tests`, and every active B1/B2/C1 runner, notebook JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
