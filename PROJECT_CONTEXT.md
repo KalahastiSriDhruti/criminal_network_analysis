@@ -1,6 +1,6 @@
 # Sutra project context
 
-Last updated: 2026-09-14 (Asia/Kolkata)
+Last updated: 2026-09-15 (Asia/Kolkata)
 
 ## Purpose
 
@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `5620657` (`Add VeRi Colab orchestration`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
+- GitHub `main` includes `9042495` (`Generate and stage nine-type world`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, nine-type FIR truth expansion, and completed VehicleX C1 baseline.
 
 ### Drive bootstrap and datasets
 
@@ -37,6 +37,25 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Manifest-confirmed scale: 1,400 people, 208 covert persons, 240 FIRs, 212,000 calls, 180,000 transactions, 4,800 sightings, and 260 vehicles.
 - Uploaded 7 run files and 6 separated truth files to the approved Drive hierarchy.
 - The truth folder is intentionally separate from application inputs to prevent evaluation leakage.
+- Audited `r03` before B2 and found that its gold covered only PERSON, PHONE, and VEHICLE, so it is not used to claim a nine-type model.
+- Extended the FIR renderer to emit exact spans for PERSON, ORGANISATION, LOCATION, DATE, STATUTE, PHONE, VEHICLE, AMOUNT, and PROVISION, while leaving `r03` frozen.
+- Generated and checksum-verified immutable full run `2026-09-12_r04_syn` from commit `5620657`, seed `260903`, and generator `0.2.0`. It preserves the full scale above and contains 2,142 gold spans: AMOUNT 240, DATE 240, LOCATION 240, ORGANISATION 240, PERSON 240, PHONE 240, PROVISION 270, STATUTE 240, and VEHICLE 192. It also contains 240 relation rows, 5,822 truth edges, and 302 explicit noise-log rows.
+- Uploaded all 7 run artifacts and 6 separated truth artifacts for `r04` to the approved Drive tree on 2026-09-15. The uploaded source bundle SHA-256 was `b4af8a2ff5dfcd1127341e8ddcaa9a0562441f5393ed863ec9e695cb0ecae082`.
+- Drive-verified `r04` run artifacts:
+  - `00_world_persons.jsonl` — 276,809 bytes, MD5 `430a1020dbeb104c82007b0eb3030e87`, file ID `1v7YnU0ZvrJ-xO5eTZspS5lSmNszDlYVU`.
+  - `01_fir_docs.jsonl` — 238,276 bytes, MD5 `d8a33637a95b7c39f81dfab8b1186c0f`, file ID `13ElManEiN71j3_7zX-FNWJBw4R_XTwdR`.
+  - `04_cdr_calls.parquet` — 3,210,403 bytes, MD5 `fbff01e9e2340b49c15e0df49fc0bb78`, file ID `17f_hM9XYOqYu13g3JZANu6CJWi7jm6fB`.
+  - `05_txn_edges.parquet` — 2,911,626 bytes, MD5 `ec4286e6d2fb1b46c3f9ffd08dd48b49`, file ID `1-Tnp1UlPlyjyET4XeU4NfQ1Z_Ws-WkZb`.
+  - `06_sightings.jsonl` — 982,815 bytes, MD5 `e00b129937e3c2631e23ae6407b45500`, file ID `1EV-IMkvZz3-VY0iUMbFWha0mHNa9IN8C`.
+  - `checksums.sha256` — 512 bytes, MD5 `1af84827fb0fbcf4790ec055d27d8946`, file ID `1KJSb7jny9m85JMO3ENwlh7BEc0G0kiPh`.
+  - `manifest.json` — 535 bytes, MD5 `c2e50d6d54d71beb4b9323e419ec3acd`, file ID `1U3kGKDRFwEsVSQzNyOiC9_-LQLCC8bUd`.
+- Drive-verified `r04` separated truth artifacts:
+  - `edges.jsonl` — 612,599 bytes, MD5 `381ecacca212ae67674ca0dbf14b911a`, file ID `16w0opHUB4a47_z0F3cJoK6E9EOZI1AG1`.
+  - `identities.jsonl` — 276,809 bytes, MD5 `430a1020dbeb104c82007b0eb3030e87`, file ID `1fHo5fU9t3gJtEBrwaG6ZO3rXQb-Qh3id`.
+  - `keyplayers.json` — 267 bytes, MD5 `6ff71f9e5c886543d30d113d22f0d63a`, file ID `1UIYVRVRKEDuWx3WLQHCBxgMjbiaLyLvT`.
+  - `ner_gold.jsonl` — 262,192 bytes, MD5 `5ac2da932f348341644de624a6f5a677`, file ID `1easljHi5qpiugwnJTSmGqm-8XF9ofv-7`.
+  - `noise_log.jsonl` — 41,460 bytes, MD5 `ed681d054e10c7a634310675c78e4222`, file ID `1R26YGwYOmtMlpkkH51eYco4E_PKm5RmO`.
+  - `relations_gold.jsonl` — 42,480 bytes, MD5 `5dc014877435e8ebc8d8b4fbbe1a0abe`, file ID `1wJY6ckjtpw5pN4Q5HcIpkiY33M0nJgXQ`.
 
 ### Vehicle Re-ID baseline (C1)
 
@@ -74,21 +93,12 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added a strict parser for the official `vehicle_camera_timestamp_frame` filenames and an official query/gallery evaluator that reports mAP and CMC@1 while excluding same-identity, same-camera gallery images.
 - Extracted the shared frozen CLIP embedding routine so the measured VehicleX baseline and the official VeRi run use the same 512-dimensional, L2-normalised float16 contract.
 - Added append-only runner `scripts/run_veri_reid.py`, end-to-end Colab orchestrator `scripts/run_veri_colab.py`, and reproducible notebook `notebooks/C1_veri776_baseline.ipynb`. They checksum-verify the private archive, evaluate the full official query/test split, and upload derived embeddings plus metrics without uploading source images.
-- Colab reclaimed the first T4 immediately after archive inspection. A fresh T4 was then allocated and source bundle `sutra-colab-source-e39b0e8.zip` (SHA-256 `ddd6fe2c468a90eaaa87bdc93014484e487e46d47c3070a09c01f37d78de93dc`) was staged for the official run. No VeRi-776 metric is claimed until the prepared runner completes.
-
-### Nine-type FIR truth (next immutable world)
-
-- Audited `2026-09-12_r03_syn` before starting B2 and found that its gold contains only PERSON, PHONE, and VEHICLE. Training a claimed nine-type model on that run would be invalid.
-- Extended the FIR renderer to emit exact spans for the planned nine types: PERSON, ORGANISATION, LOCATION, DATE, STATUTE, PHONE, VEHICLE, AMOUNT, and PROVISION. The old `r03` artifacts remain frozen; the next full generation is assigned `2026-09-12_r04_syn` with generator version `0.2.0`.
-- A deterministic smoke run produced all nine labels. Its four-type rule layer measured precision `1.0000`, recall `0.9787`, and micro-F1 `0.9892` across PHONE, VEHICLE, AMOUNT, and PROVISION; the two misses were deliberately digit-dropped invalid phone strings.
-- Generated and checksum-verified immutable full run `2026-09-12_r04_syn` locally from commit `5620657` with seed `260903` and generator `0.2.0`. It preserves the full scale of 1,400 people, 240 FIRs, 212,000 calls, 180,000 transactions, 4,800 sightings, and 260 vehicles.
-- Its isolated gold contains 2,142 exact spans across all nine types: AMOUNT 240, DATE 240, LOCATION 240, ORGANISATION 240, PERSON 240, PHONE 240, PROVISION 270, STATUTE 240, and VEHICLE 192. It also contains 240 relation rows, 5,822 truth edges, and 302 explicit noise-log rows.
-- Prepared checksum-verifying Colab uploader `scripts/upload_world_colab.py` plus staged bundle `sutra-r04-world.zip` (2,664,511 bytes, SHA-256 `b4af8a2ff5dfcd1127341e8ddcaa9a0562441f5393ed863ec9e695cb0ecae082`) for the separated append-only Drive upload.
+- Source bundle `sutra-colab-source-e39b0e8.zip` (SHA-256 `ddd6fe2c468a90eaaa87bdc93014484e487e46d47c3070a09c01f37d78de93dc`) and the official-run orchestrator are prepared. On 2026-09-15 Colab connected only to a CPU runtime and explicitly reported: `Cannot connect to GPU backend` because the account had reached its current GPU usage limit. No official VeRi-776 metric is claimed until the prepared full-split runner completes on an accelerator.
 
 ## Next actions
 
-1. Run `notebooks/C1_veri776_baseline.ipynb` on the next available T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
-2. Upload the checksum-verified immutable `2026-09-12_r04_syn` run and separated truth folder to Drive, then use it for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
+1. Run `notebooks/C1_veri776_baseline.ipynb` when Colab again grants a T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
+2. Use the completed `2026-09-12_r04_syn` Drive run for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
 3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
 4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
