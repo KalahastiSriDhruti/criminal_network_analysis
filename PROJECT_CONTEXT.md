@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` is synchronized through the CPU-local P4, P5, and P6 milestones, including `fb44e51` (`Implement explainable entity resolution`), `ee01ea4` (`Build typed graph artifacts`), `e6d9663` (`Add graph analytics and anomaly detectors`), and `58a456c` (`Assemble corroborated risk evidence`).
+- GitHub `main` is synchronized through the CPU-local P4, P5, P6, ledger, and initial audited API milestones, including `fb44e51` (`Implement explainable entity resolution`), `ee01ea4` (`Build typed graph artifacts`), `e6d9663` (`Add graph analytics and anomaly detectors`), `58a456c` (`Assemble corroborated risk evidence`), and `821f93e` (`Serve audited artifact API and ledger`).
 
 ### Drive bootstrap and datasets
 
@@ -118,14 +118,19 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Backend API (P7 local milestone)
 
-- Replaced the health-only skeleton with a run-backed artifact store and authenticated read routes for suspects, evidence, entities, timelines, filtered ego subgraphs, communities, anomalies, the ER review queue, raw source-reference resolution, and the live evaluation ledger.
-- Added separate analyst/admin bearer-token configuration and an append-only, flushed and fsynced JSONL audit record containing actor, route, method, status, timestamp, and entity ID for every request.
+- Replaced the health-only skeleton with a run-backed artifact store and authenticated read routes for suspects, evidence, entities, timelines, time/confidence/type-filtered ego subgraphs, up to five shortest filtered paths, enriched communities, anomalies, the ER review queue, raw source-reference resolution, and the live evaluation ledger.
+- Added separate analyst/supervisor bearer-token configuration and an append-only, flushed and fsynced JSONL audit record containing actor, route, method, status, timestamp, and entity ID for every request, including rejected and exceptional requests.
+- Added the supervisor-only ER write path. Decisions are append-only in `logs/er_decisions.jsonl`, preserve the frozen queue, and are returned alongside both source mention records and their current canonical entity IDs.
+- Added no-persistence ad-hoc FIR extraction. Until B2 produces deployable weights it explicitly identifies itself as `rule_fallback`, returns deterministic structural/legal entities plus explicit-cue relations, and never implies that the nine-type model ran.
+- Added supervisor-only JSON and PDF case export with the complete evidence record, raw source resolution, unresolved-reference disclosure, standing non-guilt disclaimer, and live evaluation failures. The checked-in synthetic sample is `output/pdf/sutra_case_export_sample.pdf`.
 - Verified the store against the full local r03 artifacts: 20 ranked suspects returned, 1,200 anomaly rows, 27 communities, 8 ledger metrics, 2 ER review candidates, a resolvable top-person timeline, and successful click-through from its source ref to the FIR record.
-- The API currently serves immutable read paths. ER accept/reject writes, shortest-path search, ad-hoc ONNX extraction, and case export are not implemented yet.
+- Authenticated real-HTTP verification returned 200 for health, evidence, paths, ad-hoc extraction, and both export formats; analyst export correctly returned 403. All five refs in the sample top-person case resolved and seven initial requests produced seven audit rows. After run/index warm-up, measured evidence response was 2.526 ms and the one-hop path response was 2.359 ms, both below the plan's 150 ms evidence target.
+- The PDF sample is A4, two pages, 4,629 bytes, SHA-256 `1b5f01b754564fd560f1c1dc44fa43a51f5bbf94cd905f0738f5fd9504a95fa0`, and visually verified from 120-DPI page renders with no clipping or overlap. Programmatic re-open found two pages and all required headings/disclaimer text.
+- P7 is not fully complete: the static dashboard is still demo-data driven, accepted ER decisions need a graph-rematerialisation job rather than an in-memory mutation, `/runs/load` and job progress are not implemented, and ad-hoc extraction remains the honest rule fallback until B2 weights exist.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 66 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 71 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, real authenticated HTTP smoke checks, PDF render/text inspection, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -150,7 +155,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
 4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
 5. Calibrate P6 person/account linkage and risk weights to improve the two failed key-player gates without using evaluation truth as an inference feature.
-6. Complete P7 shortest paths, ER review writes, ad-hoc extraction, case export, and production dashboard wiring against the now-live artifact API.
+6. Wire the static investigator dashboard to the now-live artifact API, add safe supervisor-triggered run loading/rematerialisation with job progress, and replace the labelled rule fallback with the B2 ONNX model only after its measured GPU run succeeds.
 
 ## Operating rules and decisions
 

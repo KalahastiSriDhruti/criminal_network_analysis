@@ -52,7 +52,7 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 | P4 Entity resolution | Complete locally | 14 features, blocking, decision bands, constraints, provenance, all isolated benchmark gates passed |
 | P5 Graph | In progress | typed 09/10 builder, 5,000-row Neo4j loader, constraints; full r03 artifacts materialized locally |
 | P6 Analytics and risk | In progress | centralities, detectors, corroborated risk/evidence and honest ledger; two ranking gates need calibration |
-| P7 Backend/dashboard | In progress | authenticated, audited artifact API read routes; static investigator dashboard remains the current UI |
+| P7 Backend/dashboard | In progress | authenticated, audited real-artifact API, review decisions, paths, extraction and case export; static investigator dashboard remains the current UI |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
@@ -83,3 +83,22 @@ PYTHONPATH=src .venv/bin/python scripts/run_graph.py \
 
 Omit `--build-only` and provide `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`
 to apply constraints, wipe, and batch-load the graph.
+
+## Run the local API
+
+The API binds to localhost only and requires a token on every route. Point it at an explicit frozen
+run; it never silently substitutes fixture data.
+
+```bash
+export SUTRA_RUN=data/runs/2026-09-12_r03_syn
+export API_TOKEN='replace-with-a-long-random-analyst-token'
+export ADMIN_API_TOKEN='replace-with-a-different-supervisor-token'
+make api
+```
+
+Send `Authorization: Bearer <token>` with each request. Interactive docs are disabled so there is no
+unauthenticated metadata route. Analysts can read evidence, filtered subgraphs and paths, raw
+records, metrics, and rule-only ad-hoc extraction. The supervisor token is required for
+entity-resolution decisions and JSON/PDF case export. Audit events append to
+`logs/api_audit.jsonl`; review decisions append separately to `logs/er_decisions.jsonl` and never
+rewrite the frozen `08_er_review_queue.jsonl` artifact.
