@@ -14,6 +14,7 @@ class EntityType(StrEnum):
     ACCOUNT = "Account"
     VEHICLE = "Vehicle"
     LOCATION = "Location"
+    ORGANISATION = "Organisation"
     CAMERA = "Camera"
     FIR = "FIR"
 
@@ -26,6 +27,8 @@ class EdgeType(StrEnum):
     MENTIONED_IN = "MENTIONED_IN"
     OWNS = "OWNS"
     OBSERVED_AT = "OBSERVED_AT"
+    USES = "USES"
+    MEMBER_OF = "MEMBER_OF"
 
 
 class Provenance(StrEnum):

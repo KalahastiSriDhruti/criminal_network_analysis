@@ -1,7 +1,7 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: setup verify world world-smoke stub api ui clean-generated
+.PHONY: setup verify world world-smoke stub graph api ui clean-generated
 
 setup:
 	python3 -m venv .venv
@@ -22,6 +22,10 @@ world-smoke:
 
 stub:
 	PYTHONPATH=src $(PYTHON) scripts/build_stub_run.py
+
+graph:
+	@test -n "$(RUN)" || (echo "Usage: make graph RUN=data/runs/<run_id>" && exit 2)
+	PYTHONPATH=src $(PYTHON) scripts/run_graph.py --run-dir "$(RUN)"
 
 api:
 	$(PYTHON) -m uvicorn crimenet.api.main:app --host 127.0.0.1 --port 8000 --reload

@@ -90,10 +90,21 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Measured benchmark results: blocking pair completeness `1.0000`, blocking fraction `0.009275`, pairwise precision `1.0000`, pairwise recall `0.8750`, pairwise F1 `0.9333`, B-cubed precision `1.0000`, B-cubed recall `0.9833`, B-cubed F1 `0.9916`, and cluster-count error `4`. Every planned P4 gate passes; the largest accepted cluster contains 2 records and every non-singleton cluster has source-linked evidence.
 - Preserved the append-only benchmark evidence under `artifacts/entity_resolution_r04_benchmark/`: `08_er_clusters.jsonl` SHA-256 `c03ff62f58d00abfa46112cd644ecf7e7548bbb1ec66f08ac9747cc37498489b`, `08_er_pair_decisions.jsonl` SHA-256 `ad281ce12f63424865e07c061b1ac2c128c35ff2f8b160b01ed604722f6c4f46`, and `08_er_metrics.json` SHA-256 `7fc01b915953f6e2111075582a43acf31ea986b6b77f33b71516e8e811649f01`.
 - This is an isolated P4 benchmark, not an end-to-end B2 claim: production `r04/08_er_clusters.jsonl` must be regenerated from B2's predicted `03_fir_entities.jsonl` after GPU training completes.
+- Restored the completed 1,341-row B1 `r03/03_fir_entities.jsonl` from its Drive file ID and verified SHA-256 `10e4f9daa2dfa080deb61b66aab1691d9ca7f4ea5d0b182034733794b8d308d5` before use. The earlier 678-row rule-only local artifact was preserved as `03_fir_entities.rule_only.jsonl` rather than deleted.
+- Ran inference-only P4 over the completed B1 artifact without any truth input: 230 PERSON references produced 202 clusters from 250 blocked candidate pairs, 2 review-queue pairs, and maximum cluster size 2. Local append-only outputs are `r03/08_er_clusters.jsonl` (57,576 bytes, SHA-256 `4adf08133be5b379a4988fb08688d3c42c81e290d6f76aaa8536783c62c32076`) and `r03/08_er_review_queue.jsonl` (1,000 bytes, SHA-256 `1ad1c9e4ff51856ee04f616da053afc43f719f8fb4ab1cb9c42f4f7873d2cdb2`).
+
+### Graph construction (P5 local artifact milestone)
+
+- Added a database-independent typed graph builder covering Person, Phone, Account, Vehicle, Camera, Organisation, Location, and FIR nodes plus CALLED, TRANSACTED_WITH, MENTIONED_IN, OBSERVED_AT, USES, OWNS, MEMBER_OF, ASSOCIATED_WITH, and CO_LOCATED relationship contracts.
+- Added explicit `Unknown` handling, complete source-ref aggregation, deterministic IDs, append-only Parquet serialization, Neo4j constraints/indexes, dynamic-token allowlists, and a 5,000-row batched loader that does not require APOC.
+- Added `scripts/run_graph.py` and `make graph RUN=data/runs/<run_id>`. Build-only mode needs no database; load mode requires `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`, applies constraints, wipes the target graph, and reloads the frozen artifacts.
+- Materialized the full r03 graph locally from inference outputs: 3,915 nodes and 397,030 edges (212,000 CALLED, 180,000 TRANSACTED_WITH, 4,800 OBSERVED_AT, 230 MENTIONED_IN). Validation found zero null cells, zero duplicate node IDs, and zero unresolved endpoints.
+- `r03/09_nodes.parquet` is 4,509,763 bytes with SHA-256 `fce656497b3b1c53a6beabd515724fed333925960f31e9d0ddf2575eadaa8d56`; `r03/10_edges.parquet` is 11,052,582 bytes with SHA-256 `685c13572ee38c40e103467c14a94d584f3799a562124ae8a8e7024eddd49b0a`.
+- The graph database itself has not been loaded because no Neo4j instance/credentials are configured. Browser control could read the approved Drive root anonymously but could not establish a responsive signed-in Chrome upload session; Drive upload of the new 08/09/10 artifacts is therefore pending and is not claimed as complete.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 50 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4 runner, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 53 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5 runner, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -115,8 +126,9 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 1. Run `notebooks/C1_veri776_baseline.ipynb` when Colab again grants a T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
 2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
-3. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
-4. Begin P5 graph construction from the frozen source contracts and the isolated P4 output while the GPU jobs are blocked, then continue through analytics, API integration, and the production UI.
+3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
+4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
+5. Continue P6 analytics, API integration, and production UI wiring against the completed local graph contracts while GPU jobs remain blocked.
 
 ## Operating rules and decisions
 

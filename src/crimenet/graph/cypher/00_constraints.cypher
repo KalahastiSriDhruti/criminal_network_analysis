@@ -1,0 +1,12 @@
+CREATE CONSTRAINT entity_node_id IF NOT EXISTS FOR (n:Entity) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT person_id IF NOT EXISTS FOR (n:Person) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT phone_id IF NOT EXISTS FOR (n:Phone) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT vehicle_id IF NOT EXISTS FOR (n:Vehicle) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT location_id IF NOT EXISTS FOR (n:Location) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT organisation_id IF NOT EXISTS FOR (n:Organisation) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT fir_id IF NOT EXISTS FOR (n:FIR) REQUIRE n.node_id IS UNIQUE;
+CREATE CONSTRAINT account_id IF NOT EXISTS FOR (n:Account) REQUIRE n.node_id IS UNIQUE;
+CREATE INDEX person_risk IF NOT EXISTS FOR (n:Person) ON (n.risk_score);
+CREATE INDEX person_community IF NOT EXISTS FOR (n:Person) ON (n.community);
+CREATE INDEX fir_date IF NOT EXISTS FOR (n:FIR) ON (n.date);
+CREATE FULLTEXT INDEX entity_search IF NOT EXISTS FOR (n:Person|Organisation|Location) ON EACH [n.name, n.aliases];

@@ -3,9 +3,9 @@
 Sutra is an explainable, investigator-led system for joining FIR, call, transaction,
 vehicle and camera records into an auditable multi-relational network.
 
-The build follows `sutra-build-plan.html`. The repository is currently at **P0 complete / P1
-in progress**: its artifact contract, standing-order tests, CI, seeded world generator,
-covert-network normaliser and investigator-interface prototype are runnable.
+The build follows `sutra-build-plan.html`. P0/P1 and the CPU-local portions of P2/P4 are
+complete. The repository also contains the P5 graph artifact builder and batched Neo4j loader;
+the B2 and official VeRi jobs are prepared and wait only for Colab GPU quota.
 
 ## Start locally
 
@@ -46,10 +46,12 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 | Phase | Status | Included now |
 |---|---|---|
 | P0 Foundations | Complete | package, schema, tests, CI, Makefile, dataset register, stub run |
-| P1 Ground-truth world | In progress | 7 normalized covert networks / 4,630 edges, deterministic identities, exact noise plan, 5 FIR variants per crime, CDRs, transactions, sightings, truth files |
-| P2 Legal NLP | In progress | deterministic structural extractor, precedence-aware merge, candidate audit trail, append-only stage runner |
+| P1 Ground-truth world | Complete | immutable r03/r04 full worlds, nine-type gold, noise logs, separated truth, Drive checksums |
+| P2 Legal NLP | In progress | B1 complete; nine-type B2 fine-tune prepared and waiting for Colab GPU quota |
 | P3 Vehicle vision | In progress | VehicleX CLIP baseline complete; official VeRi-776 baseline runner and Colab notebook ready |
-| P4–P6 Resolution, graph, risk | Not started | interfaces are frozen in the schema |
+| P4 Entity resolution | Complete locally | 14 features, blocking, decision bands, constraints, provenance, all isolated benchmark gates passed |
+| P5 Graph | In progress | typed 09/10 builder, 5,000-row Neo4j loader, constraints; full r03 artifacts materialized locally |
+| P6 Analytics and risk | In progress | risk safety contract and evidence schemas; full analytics remains next |
 | P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
@@ -70,3 +72,13 @@ On the current 240-FIR full synthetic run this validates and writes 678 determin
 alongside rule candidates in `02_ner_spans.jsonl`; `nlp/merge.py` resolves overlaps into the frozen
 `03_fir_entities.jsonl` contract while retaining every losing candidate for audit and the
 Confidence Lens.
+
+Build graph artifacts from any run containing frozen 01/03/04/05/06/08 inputs:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/run_graph.py \
+  --run-dir data/runs/<run_id> --build-only
+```
+
+Omit `--build-only` and provide `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`
+to apply constraints, wipe, and batch-load the graph.
