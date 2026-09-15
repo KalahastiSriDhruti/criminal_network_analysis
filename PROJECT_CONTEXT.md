@@ -109,11 +109,14 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Wrote `r03/11_metrics.parquet` with 202 rows, 27 communities, no nulls, and SHA-256 `bbb80e2a4b8c7e852f982bab6463e31364fac645d03773d1da752b878e4f908b`. The measured maximum projected degree is 67; this dense projection has no articulation points and therefore zero KPP-Neg fragmentation under the exact removal definition.
 - Implemented and executed six explainable detectors: co-location lift, structuring, rapid pass-through, call burst, dormant reactivation, and fan-in/fan-out. Every emitted alert contains a statistic, threshold, and source refs; no detector emits a bare boolean.
 - The r03 run emitted 1,000 highest-lift co-location alerts (bounded from 41,157 raw qualifying pairs for review usability) and 200 structuring alerts. The other four detectors executed but emitted zero rows at their configured thresholds; this is recorded as zero, not hidden. `r03/12_anomalies.jsonl` is 1,218,623 bytes with SHA-256 `93b0519b2c7be89a475745c333f692cc1e63f058fefe208b6de090f3bd26c943`.
-- P6 is not complete: account/person linkage, risk/evidence assembly, key-player recall@10 evaluation, the hidden-set end-to-end gate, and the evaluation ledger remain.
+- Added corroborated risk/evidence assembly over FIR, explicit phone ownership, communications, network metrics, and explainable anomaly refs. The two-independent-source rule is enforced before a person can receive a non-zero label, and every contribution retains its supporting source refs.
+- The r03 risk run evaluated 202 people: 24 `Potential Suspect` and 178 `Insufficient evidence`, with top score 26/100. All top 20 have exactly two independent source types and complete evidence records containing at least two contributions and two evidence items.
+- `r03/13_risk.parquet` is 13,377 bytes with SHA-256 `a2e1796912d21c4e65900b4c2f93ce5f0dc76ab1de5d1a9bd547a62576267e7d`; `r03/14_evidence.jsonl` is 41,597 bytes with SHA-256 `6d8706069a7ac93c651fcf8cb56f32671c9df29bf498620fcfb5761b4d9079f0`.
+- P6 is not complete: account/person linkage, risk-weight calibration, key-player recall@10 evaluation, the hidden-set end-to-end gate, and the evaluation ledger remain. No key-player quality claim is made yet.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 60 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6 runner, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 61 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6 runner, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
