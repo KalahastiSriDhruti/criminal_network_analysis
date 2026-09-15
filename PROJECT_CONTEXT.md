@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` includes `c3d9969` (`Prepare nine-type FIR entity fine-tune`), including the official VeRi baseline pipeline, bounded OpenNyAI span repair, the uploaded nine-type FIR world, and the prepared B2 training/evaluation workflow.
+- GitHub `main` is synchronized through the prepared B2 training/evaluation workflow; the current P4 milestone is the next commit to publish.
 
 ### Drive bootstrap and datasets
 
@@ -81,9 +81,19 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - The run exposed two compatibility issues, both fixed in canonical code: OpenNyAI span-offset repair is bounded to a unique nearby exact-normalised source match, and the summary now treats the Pydantic-serialised extractor as a string rather than an enum (`9b416e8`).
 - The earlier rule-only evaluation remains 408 TP, 0 FP, and 24 FN over 432 PHONE/VEHICLE gold spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`. This score does not claim evaluation coverage for the other entity types.
 
+### Entity resolution (P4 CPU-local milestone)
+
+- Added an inference-safe `crimenet.resolve` package with Indian-name and identifier normalisation, honorific/relationship-marker handling, optional Devanagari transliteration, double-metaphone surname keys with an offline fallback, four-pass candidate blocking, and oversized-block canopy pruning.
+- Implemented the plan's 14 explainable pair features, transparent logistic scoring bands (`>=0.92` auto-merge, `0.55-0.92` review, below `0.55` no merge), deterministic shared-phone/shared-vehicle merges, explicit merge evidence, automatic must-not-link constraints for distinct parties in one FIR, union-find clustering, and a hard maximum cluster size of 8.
+- Added pairwise precision/recall/F1, B-cubed precision/recall/F1, cluster-count error, blocking pair completeness, and blocking fraction evaluation.
+- Ran an isolated `r04` gold-mention-boundary benchmark over all 240 FIR person references. Hidden identity labels were used only by the evaluator, not the resolution package. It produced 212 clusters from 266 candidate pairs out of 28,680 full pairs.
+- Measured benchmark results: blocking pair completeness `1.0000`, blocking fraction `0.009275`, pairwise precision `1.0000`, pairwise recall `0.8750`, pairwise F1 `0.9333`, B-cubed precision `1.0000`, B-cubed recall `0.9833`, B-cubed F1 `0.9916`, and cluster-count error `4`. Every planned P4 gate passes; the largest accepted cluster contains 2 records and every non-singleton cluster has source-linked evidence.
+- Preserved the append-only benchmark evidence under `artifacts/entity_resolution_r04_benchmark/`: `08_er_clusters.jsonl` SHA-256 `c03ff62f58d00abfa46112cd644ecf7e7548bbb1ec66f08ac9747cc37498489b`, `08_er_pair_decisions.jsonl` SHA-256 `ad281ce12f63424865e07c061b1ac2c128c35ff2f8b160b01ed604722f6c4f46`, and `08_er_metrics.json` SHA-256 `7fc01b915953f6e2111075582a43acf31ea986b6b77f33b71516e8e811649f01`.
+- This is an isolated P4 benchmark, not an end-to-end B2 claim: production `r04/08_er_clusters.jsonl` must be regenerated from B2's predicted `03_fir_entities.jsonl` after GPU training completes.
+
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 42 passed. Ruff over `src`, `tests`, and every active B1/B2/C1 runner, notebook JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 50 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4 runner, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -105,8 +115,8 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 1. Run `notebooks/C1_veri776_baseline.ipynb` when Colab again grants a T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
 2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
-3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
-4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
+3. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
+4. Begin P5 graph construction from the frozen source contracts and the isolated P4 output while the GPU jobs are blocked, then continue through analytics, API integration, and the production UI.
 
 ## Operating rules and decisions
 

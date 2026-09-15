@@ -1,0 +1,27 @@
+{
+  "benchmark": "gold mention boundaries; hidden identity labels used only for evaluation",
+  "candidate_pair_count": 266,
+  "cluster_count": 212,
+  "full_pair_count": 28680,
+  "gates": {
+    "all_merges_have_evidence": true,
+    "b3_f1_at_least_0_85": true,
+    "blocking_fraction_under_0_01": true,
+    "blocking_pair_completeness_at_least_0_98": true,
+    "max_cluster_size_at_most_8": true,
+    "pairwise_f1_at_least_0_90": true
+  },
+  "metrics": {
+    "b3_f1": 0.9915966386554621,
+    "b3_precision": 1.0,
+    "b3_recall": 0.9833333333333333,
+    "blocking_fraction": 0.009274755927475592,
+    "blocking_pair_completeness": 1.0,
+    "cluster_count_error": 4,
+    "pairwise_f1": 0.9333333333333333,
+    "pairwise_precision": 1.0,
+    "pairwise_recall": 0.875
+  },
+  "record_count": 240,
+  "run_id": "2026-09-12_r04_syn"
+}
