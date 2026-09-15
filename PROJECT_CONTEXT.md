@@ -80,6 +80,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
   - `03_fir_entities.jsonl` — 306,559 bytes, MD5 `25d8ee1a65012958972c4f56c373fc1d`, SHA-256 `10e4f9daa2dfa080deb61b66aab1691d9ca7f4ea5d0b182034733794b8d308d5`, Drive file ID `13J6vaDmjsutw69bdiiRmzbvjO15_klEL`.
 - The run exposed two compatibility issues, both fixed in canonical code: OpenNyAI span-offset repair is bounded to a unique nearby exact-normalised source match, and the summary now treats the Pydantic-serialised extractor as a string rather than an enum (`9b416e8`).
 - The earlier rule-only evaluation remains 408 TP, 0 FP, and 24 FN over 432 PHONE/VEHICLE gold spans: precision `1.0000`, recall `0.9444`, micro-F1 `0.9714`. This score does not claim evaluation coverage for the other entity types.
+- Added a high-precision FIR relation extractor that requires an explicit contact/mobile/phone linguistic cue and refuses plain co-occurrence. It produced 207 source-linked `USES_PHONE` relations for r03 in `03b_fir_relations.jsonl` (36,846 bytes, SHA-256 `c3c9ca56b2da7ea81ae9aa953125927223a2bba4b57aafa2070137a729cf66a7`).
 
 ### Entity resolution (P4 CPU-local milestone)
 
@@ -98,13 +99,21 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added a database-independent typed graph builder covering Person, Phone, Account, Vehicle, Camera, Organisation, Location, and FIR nodes plus CALLED, TRANSACTED_WITH, MENTIONED_IN, OBSERVED_AT, USES, OWNS, MEMBER_OF, ASSOCIATED_WITH, and CO_LOCATED relationship contracts.
 - Added explicit `Unknown` handling, complete source-ref aggregation, deterministic IDs, append-only Parquet serialization, Neo4j constraints/indexes, dynamic-token allowlists, and a 5,000-row batched loader that does not require APOC.
 - Added `scripts/run_graph.py` and `make graph RUN=data/runs/<run_id>`. Build-only mode needs no database; load mode requires `NEO4J_URI`, `NEO4J_USERNAME`, and `NEO4J_PASSWORD`, applies constraints, wipes the target graph, and reloads the frozen artifacts.
-- Materialized the full r03 graph locally from inference outputs: 3,915 nodes and 397,030 edges (212,000 CALLED, 180,000 TRANSACTED_WITH, 4,800 OBSERVED_AT, 230 MENTIONED_IN). Validation found zero null cells, zero duplicate node IDs, and zero unresolved endpoints.
-- `r03/09_nodes.parquet` is 4,509,763 bytes with SHA-256 `fce656497b3b1c53a6beabd515724fed333925960f31e9d0ddf2575eadaa8d56`; `r03/10_edges.parquet` is 11,052,582 bytes with SHA-256 `685c13572ee38c40e103467c14a94d584f3799a562124ae8a8e7024eddd49b0a`.
+- Materialized the full r03 graph locally from inference outputs: 3,915 nodes and 397,237 edges (212,000 CALLED, 180,000 TRANSACTED_WITH, 4,800 OBSERVED_AT, 230 MENTIONED_IN, 207 USES). Validation found zero null cells, zero duplicate node IDs, and zero unresolved endpoints.
+- `r03/09_nodes.parquet` is 4,509,763 bytes with SHA-256 `fce656497b3b1c53a6beabd515724fed333925960f31e9d0ddf2575eadaa8d56`; `r03/10_edges.parquet` is 11,062,918 bytes with SHA-256 `690fe1ace9b68c5f0bab2edf41c97bd5b6f07b6f0423fb2ca412ee008f26af7d`.
 - The graph database itself has not been loaded because no Neo4j instance/credentials are configured. Browser control could read the approved Drive root anonymously but could not establish a responsive signed-in Chrome upload session; Drive upload of the new 08/09/10 artifacts is therefore pending and is not claimed as complete.
+
+### Analytics and anomaly detection (P6 CPU-local milestone)
+
+- Added a deterministic Person-Phone-CALLED projection using only explicit `USES` edges, then computed exact degree, betweenness, weighted eigenvector, dependency-free weighted PageRank, greedy modularity communities, articulation status, and KPP-Neg fragmentation for all 202 resolved r03 Person nodes.
+- Wrote `r03/11_metrics.parquet` with 202 rows, 27 communities, no nulls, and SHA-256 `bbb80e2a4b8c7e852f982bab6463e31364fac645d03773d1da752b878e4f908b`. The measured maximum projected degree is 67; this dense projection has no articulation points and therefore zero KPP-Neg fragmentation under the exact removal definition.
+- Implemented and executed six explainable detectors: co-location lift, structuring, rapid pass-through, call burst, dormant reactivation, and fan-in/fan-out. Every emitted alert contains a statistic, threshold, and source refs; no detector emits a bare boolean.
+- The r03 run emitted 1,000 highest-lift co-location alerts (bounded from 41,157 raw qualifying pairs for review usability) and 200 structuring alerts. The other four detectors executed but emitted zero rows at their configured thresholds; this is recorded as zero, not hidden. `r03/12_anomalies.jsonl` is 1,218,623 bytes with SHA-256 `93b0519b2c7be89a475745c333f692cc1e63f058fefe208b6de090f3bd26c943`.
+- P6 is not complete: account/person linkage, risk/evidence assembly, key-player recall@10 evaluation, the hidden-set end-to-end gate, and the evaluation ledger remain.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 53 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5 runner, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 60 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6 runner, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -128,7 +137,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
 3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
 4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
-5. Continue P6 analytics, API integration, and production UI wiring against the completed local graph contracts while GPU jobs remain blocked.
+5. Complete P6 person-account linkage, calibrated risk/evidence assembly, key-player evaluation, and `15_ledger.json`; then wire the API and production UI to the frozen artifacts.
 
 ## Operating rules and decisions
 
