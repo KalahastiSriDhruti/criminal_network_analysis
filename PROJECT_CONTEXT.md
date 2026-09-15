@@ -88,6 +88,12 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ## In progress
 
+### Nine-type FIR fine-tune (B2)
+
+- Added the deterministic B2 data contract in `src/crimenet/nlp/token_classification.py`: the nine BIO label pairs plus `O`, strict gold/text alignment validation, crime-type-stratified 160/40/40 train/validation/test splits, overlapping-window token alignment, and overflow-logit aggregation back to exact character spans.
+- Added `scripts/run_entity_finetune.py`, `scripts/run_b2_colab.py`, and `notebooks/B2_finetune_entities.ipynb`. The prepared run uses `law-ai/InLegalBERT`, max length 256, stride 128, batch 16, three epochs, learning rate 3e-5, and seed 260903; it refuses CPU execution, checksum-verifies the two `r04` Drive inputs, evaluates exact-span micro-F1, and uploads final weights and evidence artifacts to `models/nlp/inlegalbert_fir_entities_r04`.
+- Validated the preparation against the full local `r04` artifacts: 240 FIRs, 2,142 aligned gold spans, and disjoint stratified splits of 160 train, 40 validation, and 40 test FIRs. Training and metrics remain pending until Colab grants a CUDA accelerator.
+
 ### Official VeRi-776 baseline
 
 - Added a strict parser for the official `vehicle_camera_timestamp_frame` filenames and an official query/gallery evaluator that reports mAP and CMC@1 while excluding same-identity, same-camera gallery images.
@@ -98,7 +104,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 ## Next actions
 
 1. Run `notebooks/C1_veri776_baseline.ipynb` when Colab again grants a T4, verify its official-split mAP/CMC@1 artifacts, and upload them to the private append-only Drive artifact folder.
-2. Use the completed `2026-09-12_r04_syn` Drive run for the B2 fine-tune and complete nine-type evaluation rather than mislabelling the three-type `r03` truth.
+2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
 3. Integrate the completed B1 mentions and ordered C1 vehicle embeddings into graph/vision ingestion without treating VehicleX identity labels as real case identities.
 4. Continue through graph construction, analytics, API integration, and the production UI in the order defined by `sutra-build-plan.html`.
 
