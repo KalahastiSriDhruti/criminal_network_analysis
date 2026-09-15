@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` is synchronized through the CPU-local P4, P5, P6, ledger, and initial audited API milestones, including `fb44e51` (`Implement explainable entity resolution`), `ee01ea4` (`Build typed graph artifacts`), `e6d9663` (`Add graph analytics and anomaly detectors`), `58a456c` (`Assemble corroborated risk evidence`), and `821f93e` (`Serve audited artifact API and ledger`).
+- GitHub `main` is synchronized through the CPU-local P4, P5, P6, ledger, and expanded audited API milestones, including `fb44e51` (`Implement explainable entity resolution`), `ee01ea4` (`Build typed graph artifacts`), `e6d9663` (`Add graph analytics and anomaly detectors`), `58a456c` (`Assemble corroborated risk evidence`), `821f93e` (`Serve audited artifact API and ledger`), and `6e797f2` (`Complete audited investigation API routes`).
 
 ### Drive bootstrap and datasets
 
