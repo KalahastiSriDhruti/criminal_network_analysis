@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -24,6 +25,20 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv(
+            "SUTRA_CORS_ORIGINS",
+            "http://127.0.0.1:4173,http://127.0.0.1:5173,http://localhost:5173",
+        ).split(",")
+        if origin.strip()
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -85,6 +100,8 @@ MIN_SCORE_QUERY = Query(0, ge=0, le=100)
 RESULT_LIMIT_QUERY = Query(20, ge=1, le=100)
 ANOMALY_LIMIT_QUERY = Query(100, ge=1, le=1000)
 HOPS_QUERY = Query(1, ge=1, le=4)
+NODE_LIMIT_QUERY = Query(80, ge=2, le=400)
+EDGE_LIMIT_QUERY = Query(1000, ge=1, le=5000)
 CONFIDENCE_QUERY = Query(0.6, ge=0, le=1)
 MAX_PATH_HOPS_QUERY = Query(4, ge=1, le=8)
 PATH_LIMIT_QUERY = Query(5, ge=1, le=5)
@@ -169,6 +186,8 @@ def subgraph(
     hops: int = HOPS_QUERY,
     types: str = "",
     min_conf: float = CONFIDENCE_QUERY,
+    node_limit: int = NODE_LIMIT_QUERY,
+    edge_limit: int = EDGE_LIMIT_QUERY,
     date_from: str | None = DATE_FROM_QUERY,
     date_to: str | None = DATE_TO_QUERY,
     _: Actor = AUTH_DEPENDENCY,
@@ -180,6 +199,8 @@ def subgraph(
             hops=hops,
             edge_types={value for value in types.split(",") if value},
             min_confidence=min_conf,
+            node_limit=node_limit,
+            edge_limit=edge_limit,
             date_from=date_from,
             date_to=date_to,
         )

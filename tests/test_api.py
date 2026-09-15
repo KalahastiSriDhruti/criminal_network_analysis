@@ -33,6 +33,8 @@ def test_api_routes_are_registered() -> None:
     assert "/docs" not in paths
     export_route = next(route for route in app.routes if route.path == "/export/{entity_id}")
     assert export_route.methods == {"POST"}
+    cors = next(item for item in app.user_middleware if item.cls.__name__ == "CORSMiddleware")
+    assert "http://127.0.0.1:5173" in cors.kwargs["allow_origins"]
 
 
 def test_run_store_serves_ranked_entities_and_subgraphs() -> None:
@@ -46,8 +48,11 @@ def test_run_store_serves_ranked_entities_and_subgraphs() -> None:
         hops=1,
         edge_types=set(),
         min_confidence=0.0,
+        node_limit=2,
+        edge_limit=1,
     )
-    assert result["nodes"]
+    assert 1 <= len(result["nodes"]) <= 2
+    assert len(result["edges"]) <= 1
     assert store.ledger["metrics"]
     target = result["edges"][0]["dst"]
     path = store.shortest_path(

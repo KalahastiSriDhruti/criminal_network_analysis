@@ -52,8 +52,8 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 | P4 Entity resolution | Complete locally | 14 features, blocking, decision bands, constraints, provenance, all isolated benchmark gates passed |
 | P5 Graph | In progress | typed 09/10 builder, 5,000-row Neo4j loader, constraints; full r03 artifacts materialized locally |
 | P6 Analytics and risk | In progress | centralities, detectors, corroborated risk/evidence and honest ledger; two ranking gates need calibration |
-| P7 Backend/dashboard | In progress | authenticated, audited real-artifact API, review decisions, paths, extraction and case export; static investigator dashboard remains the current UI |
-| P7 Dashboard | Prototype | static interactive dashboard in `dist/index.html` |
+| P7 Backend/dashboard | In progress | authenticated, audited API plus live/offline investigator dashboard; run loading and graph rematerialisation remain |
+| P7 Dashboard | Live + fallback | real r03 API mode with in-memory token, raw click-through, review and ledger; synthetic fallback works offline |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |
 
 The prototype contains synthetic demonstration records only. It does not assert anything about
@@ -102,3 +102,8 @@ records, metrics, and rule-only ad-hoc extraction. The supervisor token is requi
 entity-resolution decisions and JSON/PDF case export. Audit events append to
 `logs/api_audit.jsonl`; review decisions append separately to `logs/er_decisions.jsonl` and never
 rewrite the frozen `08_er_review_queue.jsonl` artifact.
+
+In a second terminal run `make ui`, open `http://127.0.0.1:5173`, and click **Demo data** in
+the header. Enter the API URL and token to switch to the real frozen run. The token remains only in
+page memory and is cleared on refresh. If the API is unavailable, the original synthetic demo stays
+usable for offline rehearsal.

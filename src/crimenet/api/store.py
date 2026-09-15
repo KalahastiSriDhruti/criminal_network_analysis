@@ -72,6 +72,22 @@ class RunStore:
     def _edge_at(self, index: int) -> dict:
         return self._edge_record(self.edges.iloc[index])
 
+    def _compact_edge_at(self, index: int, source_ref_limit: int = 3) -> dict:
+        edge = self._edge_at(index)
+        refs = edge["source_refs"]
+        edge["source_ref_count"] = len(refs)
+        edge["source_refs"] = refs[:source_ref_limit]
+        edge["source_refs_truncated"] = len(refs) > source_ref_limit
+        return edge
+
+    def _compact_node(self, node_id: str, source_ref_limit: int = 3) -> dict:
+        node = {**self.node_by_id[node_id], "attrs": dict(self.node_by_id[node_id]["attrs"])}
+        refs = node["attrs"].get("source_refs", [])
+        node["attrs"]["source_ref_count"] = len(refs)
+        node["attrs"]["source_refs"] = refs[:source_ref_limit]
+        node["attrs"]["source_refs_truncated"] = len(refs) > source_ref_limit
+        return node
+
     def _edge_allowed(
         self,
         edge_index: int,
@@ -146,6 +162,7 @@ class RunStore:
         edge_types: set[str],
         min_confidence: float,
         node_limit: int = 400,
+        edge_limit: int = 1000,
         date_from: str | None = None,
         date_to: str | None = None,
     ) -> dict:
@@ -175,14 +192,26 @@ class RunStore:
                 if neighbor not in distance and len(distance) < node_limit:
                     distance[neighbor] = distance[node] + 1
                     queue.append(neighbor)
+        eligible_edges = [
+            index
+            for index in selected_edges
+            if self._edge_meta[index][0] in distance and self._edge_meta[index][1] in distance
+        ]
+        eligible_edges.sort(
+            key=lambda index: (
+                max(
+                    distance[self._edge_meta[index][0]],
+                    distance[self._edge_meta[index][1]],
+                ),
+                index,
+            )
+        )
+        returned_edges = eligible_edges[:edge_limit]
         return {
-            "nodes": [self.node_by_id[node] for node in sorted(distance)],
-            "edges": [
-                self._edge_at(index)
-                for index in sorted(selected_edges)
-                if self._edge_meta[index][0] in distance and self._edge_meta[index][1] in distance
-            ],
-            "truncated": len(distance) >= node_limit,
+            "nodes": [self._compact_node(node) for node in sorted(distance)],
+            "edges": [self._compact_edge_at(index) for index in returned_edges],
+            "truncated": len(distance) >= node_limit or len(eligible_edges) > edge_limit,
+            "limits": {"nodes": node_limit, "edges": edge_limit},
         }
 
     def shortest_path(

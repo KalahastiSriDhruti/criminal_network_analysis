@@ -123,14 +123,16 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added the supervisor-only ER write path. Decisions are append-only in `logs/er_decisions.jsonl`, preserve the frozen queue, and are returned alongside both source mention records and their current canonical entity IDs.
 - Added no-persistence ad-hoc FIR extraction. Until B2 produces deployable weights it explicitly identifies itself as `rule_fallback`, returns deterministic structural/legal entities plus explicit-cue relations, and never implies that the nine-type model ran.
 - Added supervisor-only JSON and PDF case export with the complete evidence record, raw source resolution, unresolved-reference disclosure, standing non-guilt disclaimer, and live evaluation failures. The checked-in synthetic sample is `output/pdf/sutra_case_export_sample.pdf`.
+- Connected the existing dashboard to the authenticated API without embedding or persisting credentials. The header connection flow keeps the bearer token only in page memory; after connection the dashboard loads real ranked suspects, entity names, evidence, a bounded two-hop graph, timeline events, exact raw records, the live ledger, and both sides of each ER review pair. The original synthetic mode remains as the offline fallback.
+- Added a narrow localhost CORS allowlist for the supported preview ports. Canvas responses now accept explicit node/edge limits and compact large provenance arrays while retaining counts/truncation flags; complete provenance remains available through the entity, timeline, path, and raw endpoints. On the real top r03 person, the bounded live request returned 30 nodes and 90 edges, retained both root edges, and serialized to 42,819 bytes instead of the earlier multi-megabyte payload.
 - Verified the store against the full local r03 artifacts: 20 ranked suspects returned, 1,200 anomaly rows, 27 communities, 8 ledger metrics, 2 ER review candidates, a resolvable top-person timeline, and successful click-through from its source ref to the FIR record.
 - Authenticated real-HTTP verification returned 200 for health, evidence, paths, ad-hoc extraction, and both export formats; analyst export correctly returned 403. All five refs in the sample top-person case resolved and seven initial requests produced seven audit rows. After run/index warm-up, measured evidence response was 2.526 ms and the one-hop path response was 2.359 ms, both below the plan's 150 ms evidence target.
 - The PDF sample is A4, two pages, 4,629 bytes, SHA-256 `1b5f01b754564fd560f1c1dc44fa43a51f5bbf94cd905f0738f5fd9504a95fa0`, and visually verified from 120-DPI page renders with no clipping or overlap. Programmatic re-open found two pages and all required headings/disclaimer text.
-- P7 is not fully complete: the static dashboard is still demo-data driven, accepted ER decisions need a graph-rematerialisation job rather than an in-memory mutation, `/runs/load` and job progress are not implemented, and ad-hoc extraction remains the honest rule fallback until B2 weights exist.
+- P7 is not fully complete: accepted ER decisions need a graph-rematerialisation job rather than an in-memory mutation, `/runs/load` and job progress are not implemented, ad-hoc extraction remains the honest rule fallback until B2 weights exist, and the live-mode usability gate still needs an unaided external tester.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 71 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, real authenticated HTTP smoke checks, PDF render/text inspection, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 73 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, dashboard JavaScript parsing, real authenticated HTTP/CORS smoke checks, PDF render/text inspection, benchmark JSON validation, and `git diff --check` also pass.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -155,7 +157,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
 4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
 5. Calibrate P6 person/account linkage and risk weights to improve the two failed key-player gates without using evaluation truth as an inference feature.
-6. Wire the static investigator dashboard to the now-live artifact API, add safe supervisor-triggered run loading/rematerialisation with job progress, and replace the labelled rule fallback with the B2 ONNX model only after its measured GPU run succeeds.
+6. Add safe supervisor-triggered run loading/rematerialisation with job progress, run the dashboard usability gate with an unaided external tester, and replace the labelled rule fallback with the B2 ONNX model only after its measured GPU run succeeds.
 
 ## Operating rules and decisions
 
