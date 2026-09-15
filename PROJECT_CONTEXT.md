@@ -19,7 +19,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 - The project source, tests, notebooks, manifests, static prototype, and Sites configuration live inside the canonical local project folder.
 - `.openai/hosting.json` only tells the preview/hosting system to serve the compiled static site from `dist`; it is infrastructure configuration, not the project implementation or project plan.
-- GitHub `main` is synchronized through the prepared B2 training/evaluation workflow; the current P4 milestone is the next commit to publish.
+- GitHub `main` includes `fb44e51` (`Implement explainable entity resolution`), covering the prepared GPU workflows and the completed CPU-local P4 milestone.
 
 ### Drive bootstrap and datasets
 
