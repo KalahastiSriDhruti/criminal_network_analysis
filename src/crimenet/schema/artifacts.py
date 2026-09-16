@@ -99,6 +99,15 @@ class TransactionRecord(UTCStamped):
     is_flagged: bool
 
 
+class IdentityRegistryRecord(ArtifactModel):
+    """Operational phone/account linkage with no protected or hidden-truth fields."""
+
+    registry_id: str
+    phones: list[str] = Field(min_length=1)
+    accounts: list[str] = Field(min_length=1)
+    source_ref: str = Field(pattern=r"^[^#]+#[^#]+$")
+
+
 class SightingRecord(UTCStamped):
     sighting_id: str
     camera_id: str

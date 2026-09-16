@@ -11,6 +11,7 @@ from crimenet.schema.artifacts import (
     FIRDocument,
     FIRMention,
     FIRRelation,
+    IdentityRegistryRecord,
     SightingRecord,
     TransactionRecord,
 )
@@ -59,6 +60,7 @@ def build_graph(
     transactions: Iterable[TransactionRecord],
     sightings: Iterable[SightingRecord],
     relations: Iterable[FIRRelation] = (),
+    identities: Iterable[IdentityRegistryRecord] = (),
 ) -> GraphArtifacts:
     """Build typed graph contracts without a database or hidden-truth dependency."""
 
@@ -68,6 +70,7 @@ def build_graph(
     transaction_list = list(transactions)
     sighting_list = list(sightings)
     relation_list = list(relations)
+    identity_list = list(identities)
 
     node_states: dict[str, _NodeState] = {}
     edges: list[EdgeRecord] = []
@@ -207,6 +210,64 @@ def build_graph(
                 provenance=Provenance.EXTRACTED,
             )
         )
+
+    # Registry rows contain only operational identifiers. A Person-to-Account link is
+    # created only when an extracted Person-to-Phone relation matches a registry phone.
+    # This prevents synthetic identity names, communities, and hidden labels from
+    # crossing the truth/inference firewall.
+    accounts_by_phone: dict[str, list[tuple[str, str]]] = {}
+    for identity in identity_list:
+        account_ids: list[str] = []
+        for account in identity.accounts:
+            account_value = normalise_identifier(account)
+            account_id = _stable_id("account", account_value)
+            account_ids.append(account_id)
+            add_node(
+                account_id,
+                EntityType.ACCOUNT,
+                {"name": account_value, "value": account_value},
+                source_refs=[identity.source_ref],
+                confidence=1.0,
+                provenance=Provenance.EXTRACTED,
+            )
+        for phone in identity.phones:
+            phone_value = normalise_phone(phone)
+            phone_id = _stable_id("phone", phone_value)
+            add_node(
+                phone_id,
+                EntityType.PHONE,
+                {"name": phone_value, "value": phone_value},
+                source_refs=[identity.source_ref],
+                confidence=1.0,
+                provenance=Provenance.EXTRACTED,
+            )
+            accounts_by_phone.setdefault(phone_id, []).extend(
+                (account_id, identity.source_ref) for account_id in account_ids
+            )
+
+    ownership_keys: set[tuple[str, str]] = set()
+    for edge in tuple(edges):
+        if edge.type != EdgeType.USES or edge.src not in node_states:
+            continue
+        if node_states[edge.src].label != EntityType.PERSON:
+            continue
+        for account_id, registry_ref in accounts_by_phone.get(edge.dst, []):
+            key = (edge.src, account_id)
+            if key in ownership_keys:
+                continue
+            ownership_keys.add(key)
+            edges.append(
+                EdgeRecord(
+                    src=edge.src,
+                    dst=account_id,
+                    type=EdgeType.OWNS,
+                    weight=1.0,
+                    attrs={"match": "exact_phone_registry"},
+                    source_refs=sorted({*edge.source_refs, registry_ref}),
+                    confidence=edge.confidence,
+                    provenance=Provenance.INFERRED,
+                )
+            )
 
     for call in call_list:
         caller = normalise_phone(call.caller_msisdn)

@@ -6,10 +6,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from crimenet.schema.artifacts import FIRDocument
+from crimenet.schema.artifacts import FIRDocument, IdentityRegistryRecord
 from crimenet.schema.enums import CrimeType
 from crimenet.synth.fir_render import INCIDENT_DETAILS, NARRATIVE_FRAMES, render_fir
-from crimenet.synth.world import RUN_NUMBERS, build_world, load_and_map_covert_edges
+from crimenet.synth.world import (
+    RUN_NUMBERS,
+    build_world,
+    derive_structural_keyplayers,
+    load_and_map_covert_edges,
+)
 
 
 def _digest_tree(root: Path) -> dict[str, str]:
@@ -44,6 +49,17 @@ def test_stub_world_matches_contract_and_is_reproducible(tmp_path: Path) -> None
         FIRDocument.model_validate(json.loads(line))
     assert len(pd.read_parquet(first / "04_cdr_calls.parquet")) == 20
     assert len(pd.read_parquet(first / "05_txn_edges.parquet")) == 20
+    registry_rows = [
+        json.loads(line)
+        for line in (first / "00_identity_registry.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert len(registry_rows) == 20
+    assert all(IdentityRegistryRecord.model_validate(row) for row in registry_rows)
+    assert not {"name", "address", "community", "covert_core", "person_id"}.intersection(
+        registry_rows[0]
+    )
 
 
 def test_each_crime_has_five_plausible_templates_and_exact_offsets() -> None:
@@ -85,7 +101,7 @@ def test_each_crime_has_five_plausible_templates_and_exact_offsets() -> None:
 
 
 def test_full_world_uses_new_immutable_run_number() -> None:
-    assert RUN_NUMBERS["full"] == 4
+    assert RUN_NUMBERS["full"] == 5
 
 
 def test_noise_plan_hits_declared_rates_and_is_an_er_answer_key(tmp_path: Path) -> None:
@@ -129,3 +145,17 @@ def test_published_topology_is_rekeyed_to_synthetic_people(tmp_path: Path) -> No
     assert edges
     assert all(edge["src"].startswith("P-") and edge["dst"].startswith("P-") for edge in edges)
     assert "real:A" not in str(edges)
+
+
+def test_keyplayer_truth_is_structural_and_has_provenance(tmp_path: Path) -> None:
+    edges = [
+        {"network": "covert", "layer": "calls", "src": "P-0009", "dst": "P-0008", "weight": 2, "phase": 1},
+        {"network": "covert", "layer": "finance", "src": "P-0009", "dst": "P-0007", "weight": 3, "phase": 2},
+        {"network": "covert", "layer": "calls", "src": "P-0001", "dst": "P-0002", "weight": 1, "phase": 1},
+        {"network": "background", "layer": "ordinary_contact", "src": "P-9999", "dst": "P-0009", "weight": 99, "phase": 9},
+    ]
+    selected, metadata = derive_structural_keyplayers(edges, limit=1, seed=260903)
+    assert selected == ["P-0009"]
+    assert metadata["benchmark"] == "synthetic_structural_roles_v1"
+    assert "not a determination of guilt" in metadata["description"]
+    assert metadata["source"].endswith("non-background topology")

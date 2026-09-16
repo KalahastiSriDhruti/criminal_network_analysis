@@ -42,12 +42,15 @@ def assemble_person_risk(
         if node_id in set(nodes.loc[nodes["label"] == "Phone", "node_id"])
     }
     owned_phones: dict[str, set[str]] = defaultdict(set)
+    owned_accounts: dict[str, set[str]] = defaultdict(set)
     refs_by_person: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
     for row in edges.itertuples(index=False):
         refs = json.loads(row.source_refs_json)
         if row.type == "USES" and row.src in person_ids:
             owned_phones[row.src].add(row.dst)
             refs_by_person[row.src]["comms"].extend(refs)
+        elif row.type == "OWNS" and row.src in person_ids:
+            owned_accounts[row.src].add(row.dst)
         elif row.type == "MENTIONED_IN" and row.src in person_ids:
             refs_by_person[row.src]["fir"].extend(refs)
     call_refs_by_phone: dict[str, list[str]] = defaultdict(list)
@@ -58,6 +61,27 @@ def assemble_person_risk(
     for person, phones in owned_phones.items():
         for phone in phones:
             refs_by_person[person]["comms"].extend(call_refs_by_phone[phone][:3])
+
+    finance_by_person: dict[str, dict[str, float]] = defaultdict(
+        lambda: {"flagged_inbound_inr": 0.0, "structuring_detected": 0.0}
+    )
+    account_owners = {
+        account: person for person, accounts in owned_accounts.items() for account in accounts
+    }
+    for row in edges.loc[edges["type"] == "TRANSACTED_WITH"].itertuples(index=False):
+        attrs = json.loads(getattr(row, "attrs_json", "{}"))
+        refs = json.loads(row.source_refs_json)
+        src_owner = account_owners.get(row.src)
+        dst_owner = account_owners.get(row.dst)
+        if dst_owner and bool(attrs.get("is_flagged", False)):
+            finance_by_person[dst_owner]["flagged_inbound_inr"] += float(
+                attrs.get("amount_inr", getattr(row, "weight", 0.0))
+            )
+            refs_by_person[dst_owner]["finance"].extend(refs)
+        if attrs.get("typology") == "structuring":
+            for owner in {src_owner, dst_owner} - {None}:
+                finance_by_person[owner]["structuring_detected"] = 1.0
+                refs_by_person[owner]["finance"].extend(refs)
 
     anomaly_by_person: dict[str, list[AnomalyRecord]] = defaultdict(list)
     phone_owner = {
@@ -92,6 +116,12 @@ def assemble_person_risk(
             "pagerank_percentile": pagerank_pct[person],
             "kpp_neg_fragmentation": float(metric.kpp_neg),
             "bridged_communities": float(metric.bridge),
+            "aml_flagged_inbound_inr": finance_by_person[person][
+                "flagged_inbound_inr"
+            ],
+            "structuring_detected": finance_by_person[person][
+                "structuring_detected"
+            ],
             "call_burst_detected": float(
                 any(item.detector == "call_burst" for item in person_anomalies)
             ),
@@ -176,4 +206,6 @@ def _feature_refs(
         ]
         if anomaly_refs:
             return list(dict.fromkeys(anomaly_refs))[:20]
+    if contribution.feature in {"aml_flagged_inbound_inr", "structuring_detected"}:
+        return list(dict.fromkeys(refs["finance"]))[:20]
     return list(dict.fromkeys(refs["comms"]))[:20]

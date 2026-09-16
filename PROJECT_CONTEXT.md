@@ -1,6 +1,6 @@
 # Sutra project context
 
-Last updated: 2026-09-15 (Asia/Kolkata)
+Last updated: 2026-09-16 (Asia/Kolkata)
 
 ## Purpose
 
@@ -116,6 +116,15 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - The ledger exposes rather than conceals the current ranking failure: hidden key-player recall@10 is `0.20` (2/10 slots) against target `0.70`, and the same current end-to-end ranking is below its `0.80` target. Entity resolution, blocking, top-20 corroboration, and graph endpoint integrity pass.
 - P6 is not complete: account/person linkage and risk-weight calibration must improve the two failed ranking gates. The ledger is complete for the metrics currently available, but it will be regenerated as a new immutable run after calibration.
 
+### P6 linkage and evaluation correction (2026-09-16)
+
+- Audited the r03/r04 `keyplayers.json` generator and found that it selected the first 22 synthetic person records. That is an index-based placeholder, not a supported mapping to CAVIAR roles or to the 22 trial participants mentioned by the dataset description. The historical recall@10 value of `0.20` remains recorded for reproducibility, but it is no longer treated as a valid product-quality gate or as evidence that tuning is needed against those IDs.
+- Replaced index-based key-player truth for future runs with `synthetic_structural_roles_v1`, a transparent synthetic benchmark ranked by cross-layer count, phase persistence, weighted degree, unique-neighbour count, and a seeded hash tie-break. Future truth folders also contain `keyplayers_meta.json` stating the source, selection recipe, seed, and the explicit non-guilt limitation. Frozen r03/r04 run and truth artifacts were not modified; the corrected full generator is version `0.3.0` and starts at immutable run r05.
+- Added inference-safe `00_identity_registry.jsonl` generation. Each row contains only operational phone/account identifiers and a source ref; it excludes person IDs, names, addresses, communities, and covert-core labels.
+- Extended graph construction to derive `Person-[:OWNS]->Account` only when an extracted `Person-[:USES]->Phone` edge exactly matches a registry phone. Each ownership edge preserves both relation and registry provenance.
+- Extended P6 risk assembly to use owned-account transactions for flagged inbound value and structuring indicators. Financial contributions retain the exact transaction refs and count as a finance source only when qualifying evidence exists.
+- This correction makes finance usable and future evaluation defensible, but it does not claim that the ranking targets now pass. A fresh integrated run and ledger are required after B2 outputs exist.
+
 ### Backend API (P7 local milestone)
 
 - Replaced the health-only skeleton with a run-backed artifact store and authenticated read routes for suspects, evidence, entities, timelines, time/confidence/type-filtered ego subgraphs, up to five shortest filtered paths, enriched communities, anomalies, the ER review queue, raw source-reference resolution, and the live evaluation ledger.
@@ -132,7 +141,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 
 ### Validation
 
-- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 73 passed. Ruff over `src`, `tests`, and every active B1/B2/C1/P4/P5/P6/P7 runner, dashboard JavaScript parsing, real authenticated HTTP/CORS smoke checks, PDF render/text inspection, benchmark JSON validation, and `git diff --check` also pass.
+- Local suite passes: `PYTHONPATH=src .venv/bin/python -m pytest -q` -> 75 passed. Ruff over `src`, `scripts`, and `tests`, plus `git diff --check`, also pass after the identity-linkage and benchmark correction.
 - The latest C1 execution used a Tesla T4 and verified CUDA availability; Colab runtime connections are ephemeral and are not treated as persistent project state.
 
 ## In progress
@@ -156,7 +165,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 2. Run the prepared `B2_finetune_entities.ipynb` on a T4, verify the nine-type exact-span validation/test metrics, and preserve the model archive and predictions in Drive.
 3. Upload the checksum-verified r03 `08/09/10` artifacts to the approved Drive run folder once an authenticated Drive connection responds, then load the P5 graph into a configured Neo4j instance and execute the idempotence/performance gate twice.
 4. Feed B2 predictions into the completed P4 resolver, calibrate the logistic coefficients on a train-only noise split, and write the production `r04/08_er_clusters.jsonl` without hidden-truth inputs.
-5. Calibrate P6 person/account linkage and risk weights to improve the two failed key-player gates without using evaluation truth as an inference feature.
+5. Generate a fresh immutable integrated run with the inference-safe identity registry, rebuild 09-14, and evaluate against the documented structural benchmark. Calibrate weights only on a separate training split; never tune against evaluation IDs.
 6. Add safe supervisor-triggered run loading/rematerialisation with job progress, run the dashboard usability gate with an unaided external tester, and replace the labelled rule fallback with the B2 ONNX model only after its measured GPU run succeeds.
 
 ## Operating rules and decisions

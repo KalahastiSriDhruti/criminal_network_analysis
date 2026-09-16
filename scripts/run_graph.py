@@ -16,6 +16,7 @@ from crimenet.schema.artifacts import (
     FIRDocument,
     FIRMention,
     FIRRelation,
+    IdentityRegistryRecord,
     SightingRecord,
     TransactionRecord,
 )
@@ -44,6 +45,9 @@ def build_artifacts(run_dir: Path) -> tuple[Path, Path]:
         transactions=_parquet(run_dir / "05_txn_edges.parquet", TransactionRecord),
         sightings=_jsonl(run_dir / "06_sightings.jsonl", SightingRecord),
         relations=_jsonl(run_dir / "03b_fir_relations.jsonl", FIRRelation),
+        identities=_jsonl(
+            run_dir / "00_identity_registry.jsonl", IdentityRegistryRecord
+        ),
     )
     return write_graph_parquet(run_dir, graph.nodes, graph.edges)
 

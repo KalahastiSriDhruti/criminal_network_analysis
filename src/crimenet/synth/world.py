@@ -13,7 +13,13 @@ from pathlib import Path
 import pandas as pd
 from faker import Faker
 
-from crimenet.schema.artifacts import CallRecord, RunManifest, SightingRecord, TransactionRecord
+from crimenet.schema.artifacts import (
+    CallRecord,
+    IdentityRegistryRecord,
+    RunManifest,
+    SightingRecord,
+    TransactionRecord,
+)
 from crimenet.schema.enums import UNKNOWN, CrimeType, PlateStatus
 from crimenet.synth.fir_render import render_fir
 
@@ -34,7 +40,7 @@ PROFILES = {
     "smoke": WorldProfile(60, 18, 24, 600, 500, 24, 120),
     "full": WorldProfile(1400, 208, 240, 212000, 180000, 260, 4800),
 }
-RUN_NUMBERS = {"stub": 1, "smoke": 2, "full": 4}
+RUN_NUMBERS = {"stub": 1, "smoke": 2, "full": 5}
 
 STATIONS = ["Kalyan Road", "Harbour", "Market Yard", "Central", "Shivaji Nagar"]
 AREAS = ["Kalyan Road", "Harbour Ward", "Market Yard", "Old Mill Road", "Transit Colony"]
@@ -125,6 +131,67 @@ def load_and_map_covert_edges(
     ]
 
 
+def derive_structural_keyplayers(
+    edges: list[dict], *, limit: int, seed: int
+) -> tuple[list[str], dict]:
+    """Create a transparent synthetic structural-role benchmark.
+
+    This is deliberately not described as real-world guilt or as a court outcome. It
+    ranks only the planted non-background topology and keeps the recipe beside the
+    answer key so evaluation cannot silently depend on record order.
+    """
+
+    roles: dict[str, dict[str, object]] = {}
+    for edge in edges:
+        if str(edge["network"]) == "background":
+            continue
+        src, dst = str(edge["src"]), str(edge["dst"])
+        weight = float(edge["weight"])
+        for person_id, neighbour in ((src, dst), (dst, src)):
+            role = roles.setdefault(
+                person_id,
+                {"layers": set(), "phases": set(), "neighbours": set(), "weight": 0.0},
+            )
+            role["layers"].add(str(edge["layer"]))
+            role["phases"].add(int(edge["phase"]))
+            role["neighbours"].add(neighbour)
+            role["weight"] = float(role["weight"]) + weight
+
+    def tie_breaker(person_id: str) -> str:
+        return hashlib.sha256(f"{seed}:{person_id}".encode()).hexdigest()
+
+    ranked = sorted(
+        roles,
+        key=lambda person_id: (
+            -len(roles[person_id]["layers"]),
+            -len(roles[person_id]["phases"]),
+            -float(roles[person_id]["weight"]),
+            -len(roles[person_id]["neighbours"]),
+            tie_breaker(person_id),
+        ),
+    )
+    selected = ranked[: min(limit, len(ranked))]
+    metadata = {
+        "benchmark": "synthetic_structural_roles_v1",
+        "description": (
+            "Synthetic structural-role recovery target; not a determination of guilt "
+            "and not a list of real-world trial participants."
+        ),
+        "source": "truth/edges.jsonl non-background topology",
+        "selection_order": [
+            "cross_layer_count_desc",
+            "phase_persistence_desc",
+            "weighted_degree_desc",
+            "unique_neighbour_count_desc",
+            "seeded_hash_tiebreak",
+        ],
+        "seed": seed,
+        "limit": limit,
+        "selected_count": len(selected),
+    }
+    return selected, metadata
+
+
 def build_world(
     *,
     profile: str,
@@ -137,7 +204,7 @@ def build_world(
     rng = random.Random(seed)
     fake = Faker("en_IN")
     fake.seed_instance(seed)
-    # Full run r03 is frozen. The richer nine-type NER truth starts at r04.
+    # Full runs r03/r04 are frozen. Registry and benchmark corrections start at r05.
     run_number = RUN_NUMBERS[profile]
     run_id = f"2026-09-12_r{run_number:02d}_syn"
     run_dir = output_root / run_id
@@ -360,7 +427,7 @@ def build_world(
         git_sha=_git_sha(project_root),
         notebook="A2_build_world",
         started_at=BASE_TS,
-        package_versions={"schema": "1.0", "generator": "0.2.0"},
+        package_versions={"schema": "1.0", "generator": "0.3.0"},
         params={
             "profile": profile,
             "seed": seed,
@@ -375,6 +442,18 @@ def build_world(
         encoding="utf-8",
     )
     _write_jsonl(run_dir / "00_world_persons.jsonl", persons)
+    _write_jsonl(
+        run_dir / "00_identity_registry.jsonl",
+        [
+            IdentityRegistryRecord(
+                registry_id=f"REG-{index + 1:04d}",
+                phones=person["phones"],
+                accounts=[person["account"]],
+                source_ref=f"00_identity_registry.jsonl#REG-{index + 1:04d}",
+            )
+            for index, person in enumerate(persons)
+        ],
+    )
     _write_jsonl(run_dir / "01_fir_docs.jsonl", fir_docs)
     pd.DataFrame([row.model_dump(mode="json") for row in calls]).to_parquet(
         run_dir / "04_cdr_calls.parquet", index=False
@@ -388,9 +467,17 @@ def build_world(
     _write_jsonl(truth_dir / "ner_gold.jsonl", ner_gold)
     _write_jsonl(truth_dir / "relations_gold.jsonl", relations_gold)
     _write_jsonl(truth_dir / "noise_log.jsonl", noise_log)
-    keyplayers = [person["person_id"] for person in persons[: min(22, counts.covert_persons)]]
+    keyplayers, keyplayer_metadata = derive_structural_keyplayers(
+        network_edges,
+        limit=min(22, counts.covert_persons),
+        seed=seed,
+    )
     (truth_dir / "keyplayers.json").write_text(
         json.dumps(keyplayers, indent=2) + "\n", encoding="utf-8"
+    )
+    (truth_dir / "keyplayers_meta.json").write_text(
+        json.dumps(keyplayer_metadata, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
     )
     checksums = {}
     for path in sorted(run_dir.iterdir()):

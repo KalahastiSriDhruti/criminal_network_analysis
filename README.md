@@ -40,6 +40,7 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 - Synthetic generation is import-banned from inference and API packages.
 - Protected attributes are not available to the risk model.
 - Risk scores cannot trigger an autonomous action.
+- Synthetic key-player labels are structurally derived with a documented recipe, never from record order.
 
 ## Current status
 
@@ -51,7 +52,7 @@ exposed or redistributed. `notebooks/C1_veri776_baseline.ipynb` evaluates the of
 | P3 Vehicle vision | In progress | VehicleX CLIP baseline complete; official VeRi-776 baseline runner and Colab notebook ready |
 | P4 Entity resolution | Complete locally | 14 features, blocking, decision bands, constraints, provenance, all isolated benchmark gates passed |
 | P5 Graph | In progress | typed 09/10 builder, 5,000-row Neo4j loader, constraints; full r03 artifacts materialized locally |
-| P6 Analytics and risk | In progress | centralities, detectors, corroborated risk/evidence and honest ledger; two ranking gates need calibration |
+| P6 Analytics and risk | In progress | centralities, detectors, corroborated risk/evidence, person-account finance linkage; fresh defensible ranking ledger pending |
 | P7 Backend/dashboard | In progress | authenticated, audited API plus live/offline investigator dashboard; run loading and graph rematerialisation remain |
 | P7 Dashboard | Live + fallback | real r03 API mode with in-memory token, raw click-through, review and ledger; synthetic fallback works offline |
 | P8 Freeze and rehearsal | Not started | follows integration of the full pipeline |

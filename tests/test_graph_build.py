@@ -14,6 +14,7 @@ from crimenet.schema.artifacts import (
     FIRDocument,
     FIRMention,
     FIRRelation,
+    IdentityRegistryRecord,
     SightingRecord,
     TransactionRecord,
 )
@@ -83,6 +84,12 @@ def _fixture_graph():
         saml_typology="none",
         is_flagged=False,
     )
+    identity = IdentityRegistryRecord(
+        registry_id="REG-1",
+        phones=["9876543210"],
+        accounts=["SUTRA-1"],
+        source_ref="00_identity_registry.jsonl#REG-1",
+    )
     sighting = SightingRecord(
         ts=datetime(2026, 1, 1, 10, tzinfo=UTC),
         sighting_id="S-1",
@@ -101,6 +108,7 @@ def _fixture_graph():
         transactions=[transaction],
         sightings=[sighting],
         relations=[relation],
+        identities=[identity],
     )
 
 
@@ -109,7 +117,14 @@ def test_build_graph_creates_typed_provenanced_records() -> None:
     node_labels = {str(node.label) for node in graph.nodes}
     edge_types = {str(edge.type) for edge in graph.edges}
     assert {"Person", "Phone", "Account", "Vehicle", "Camera", "FIR"} <= node_labels
-    assert {"MENTIONED_IN", "USES", "CALLED", "TRANSACTED_WITH", "OBSERVED_AT"} <= edge_types
+    assert {
+        "MENTIONED_IN",
+        "USES",
+        "OWNS",
+        "CALLED",
+        "TRANSACTED_WITH",
+        "OBSERVED_AT",
+    } <= edge_types
     assert all(node.attrs["source_refs"] for node in graph.nodes)
     assert all(edge.source_refs for edge in graph.edges)
     assert "null" not in json.dumps(
