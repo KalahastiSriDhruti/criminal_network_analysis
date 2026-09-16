@@ -123,6 +123,7 @@ This is the living handoff file for the Sutra criminal-network-analysis project.
 - Added inference-safe `00_identity_registry.jsonl` generation. Each row contains only operational phone/account identifiers and a source ref; it excludes person IDs, names, addresses, communities, and covert-core labels.
 - Extended graph construction to derive `Person-[:OWNS]->Account` only when an extracted `Person-[:USES]->Phone` edge exactly matches a registry phone. Each ownership edge preserves both relation and registry provenance.
 - Extended P6 risk assembly to use owned-account transactions for flagged inbound value and structuring indicators. Financial contributions retain the exact transaction refs and count as a finance source only when qualifying evidence exists.
+- Committed the correction as `2317f2b` and generated immutable full run `2026-09-12_r05_syn` from that exact SHA with generator `0.3.0` and seed `260903`. All seven run checksums pass. The run contains 1,400 inference-safe registry rows, 240 FIRs, 212,000 calls, 180,000 transactions, and 4,800 sightings; separated truth contains 22 structurally selected targets plus `keyplayers_meta.json`. The first selected IDs are `P-0074`, `P-0060`, `P-0047`, `P-0025`, and `P-0078`, confirming the answer key is not the first records.
 - This correction makes finance usable and future evaluation defensible, but it does not claim that the ranking targets now pass. A fresh integrated run and ledger are required after B2 outputs exist.
 
 ### Backend API (P7 local milestone)
